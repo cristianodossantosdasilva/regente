@@ -8,8 +8,8 @@ An infinite canvas to orchestrate **coding agents** (Claude Code, Kiro, Antigrav
 | Platform | Status |
 |---|---|
 | **Windows 10/11 x64** | ✅ Supported and tested |
-| **Linux** | 🧪 **Experimental.** The backend passes its tests on Ubuntu 24.04 and a **UI E2E** (36 checks, WebDriver) covers workspaces, a real bash, messages between terminals over the Unix socket, nodes, routines, templates, hardened import and an app restart. **No person has used the UI on Linux yet.** No installer: build from source ([docs/INSTALL.md](docs/INSTALL.md), Portuguese) |
-| **macOS** | 🧪 **Experimental.** GitHub CI (real macOS) builds the app and passes the backend tests. **Nobody has used the UI on a Mac yet.** No installer: build from source |
+| **Linux** | 🧪 **Experimental.** The backend passes its tests on Ubuntu 24.04, a **UI E2E** (36 checks, WebDriver) passes, and **the UI has been tested by the maintainer**. CI builds `deb` and `AppImage` packages as artifacts (not yet installed/tested and unsigned; no new release). Or build from source ([docs/INSTALL.md](docs/INSTALL.md), Portuguese) |
+| **macOS** | 🧪 **Experimental.** GitHub CI (real macOS) builds the app, passes the backend tests, and builds a `dmg` artifact (not yet installed/tested and unsigned; no new release). **UI not yet validated** |
 
 ## Install (Windows)
 Download `Regente_<version>_x64-setup.exe` from the Releases page, verify the published SHA-256, run it (per-user install, no admin needed). Releases are not signed by a certificate authority, so SmartScreen may warn you. Details, portable install and building from source: [docs/INSTALL.md](docs/INSTALL.md) (Portuguese).

@@ -1,6 +1,6 @@
 # Port para Linux e macOS
 
-**Estado atual: Windows é suportado; Linux e macOS são experimentais** (o backend passa nos testes; a interface ainda não foi validada por pessoas). Este documento descreve o que foi feito e o que falta. O Tauri, o React, o xterm.js e o `portable-pty` já são multiplataforma; o que prende o projeto ao Windows é um conjunto **pequeno e bem localizado** de pontos, listado abaixo.
+**Estado atual: Windows é suportado; Linux e macOS são experimentais** (no Linux o backend, o E2E e a interface foram testados pelo mantenedor; no macOS o backend compila e passa no CI, sem interface validada). Este documento descreve o que foi feito e o que falta. O Tauri, o React, o xterm.js e o `portable-pty` já são multiplataforma; o que prende o projeto ao Windows é um conjunto **pequeno e bem localizado** de pontos, listado abaixo.
 
 > Nenhuma das mudanças abaixo foi feita nem testada: o mantenedor desenvolve no Windows. Quem fizer o port deve **rodar a suíte de testes na plataforma** (veja [TESTING.md](TESTING.md)) e abrir um PR por etapa.
 
@@ -16,8 +16,8 @@ O código das etapas 1 a 6 abaixo está escrito e **foi exercitado no Linux**; n
 | Linux: abrir o app sob **Xvfb** (tela virtual) | ✅ o processo sobe e fica de pé; o broker cria `…/regente/broker-<pid>.sock` com diretório `0700` e socket `0600`; os dados vão para `$XDG_DATA_HOME/Regente` |
 | Linux: **E2E de interface** (`bash e2e/run-linux.sh`, WebDriver via `tauri-driver` + Xvfb): workspace, bash real, `regente debug/status/peers/send/ask/reply`, coordenador (`recruit`/`dismiss`) | ✅ **13 de 13** (`smoke.mjs`) |
 | Linux: nós, rotinas (pré-execução por `sh`, lembrete), templates, importação endurecida, **reinício do app** com restauração do workspace | ✅ **23 de 23** (`features.mjs`) |
-| Linux: uso por uma pessoa; terminais com agentes reais; esboço/diagrama/arquivo/navegador por dentro (só a criação é testada) | ❌ não verificado |
-| Linux: build de **release**, empacotamento (deb/AppImage) | ❌ não verificado |
+| Linux: interface testada pelo mantenedor | ✅ validada |
+| Linux: pacotes `deb` e `AppImage` gerados como artefatos no CI | 🧪 gerados no CI (ainda não instalados/testados e sem assinatura; sem release nova) |
 | **macOS** (CI do GitHub, hardware Apple real): compilar o app e `cargo test --workspace` | ✅ passa (com um ajuste no teste de `read`, veja "Limitação conhecida") |
 | macOS: abrir a interface, terminais, E2E | ❌ não verificado por ninguém. O `tauri-driver` **não suporta macOS** (não há driver para o WKWebView), então só uma pessoa com um Mac consegue validar a interface |
 
@@ -31,7 +31,7 @@ O código das etapas 1 a 6 abaixo está escrito e **foi exercitado no Linux**; n
 | 4. Pasta de dados | ✅ confirmado no Linux | `$XDG_DATA_HOME`/`~/.local/share/Regente`; macOS `~/Library/Application Support/Regente` (não verificado) |
 | 5. Sufixo de executável | ✅ escrito | `EXE_SUFFIX` |
 | 6. Shell padrão | ✅ testado no Linux (E2E) | `$SHELL` ou `/bin/sh`. Um bug foi achado e corrigido: no WSL a função escolhia o `pwsh.exe` do Windows; agora **nunca** procura executáveis do Windows fora do Windows |
-| 7. Empacotamento (deb/AppImage/dmg), ícones, assinatura | ❌ não feito | |
+| 7. Empacotamento (deb/AppImage/dmg), ícones, assinatura | 🧪 artefatos no CI | pacotes `deb`, `AppImage` e `dmg` gerados como artefatos no CI, ainda não instalados/testados e sem assinatura |
 | 8. Testes parametrizados | ✅ feito | terminal de teste, pré-execução, carga e socket cru por plataforma |
 | 9. CI Linux/macOS | ✅ roda a suíte completa em modo experimental | |
 
@@ -104,8 +104,8 @@ sudo apt install build-essential curl wget file libxdo-dev libssl-dev \
 - **Fazer**: padrão `$SHELL` (ou `bash`/`zsh`); revisar `spawn.ts` e `sys.rs::default_shell`; testar a injeção por *bracketed paste* em `bash` e `zsh` e a regra "vira comentário" (`#` funciona em shells POSIX).
 
 ### 7. Janela, ícones e empacotamento
-- **Hoje**: `src-tauri/tauri.conf.json` define alvo `nsis`; `main.rs` usa `windows_subsystem` (já protegido por `cfg_attr`).
-- **Fazer**: alvos `deb`, `appimage` (Linux) e `dmg`/`app` (macOS); ícones `.icns`/`.png`; no macOS, assinatura e notarização (o app roda sem, mas o Gatekeeper avisará). Rever a CSP no WebKitGTK/WKWebView.
+- **Atual**: o CI já gera alvos `deb`, `AppImage` (Linux) e `dmg` (macOS) como artefatos, ainda não instalados/testados e sem assinatura (sem release nova).
+- **Fazer**: validar a instalação dos pacotes gerados; no macOS, assinatura e notarização (o app roda sem, mas o Gatekeeper avisará). Rever a CSP no WebKitGTK/WKWebView.
 
 ### 7b. Atalhos e fontes
 - O front já trata `Ctrl` **ou** `Cmd` (`e.ctrlKey || e.metaKey`). Conferir conflitos com atalhos do sistema.

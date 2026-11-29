@@ -11,8 +11,8 @@ Canvas infinito para orquestrar **agentes de código** (Claude Code, Kiro, Antig
 | Plataforma | Situação |
 |---|---|
 | **Windows 10/11 (x64)** | ✅ Suportado e testado (instalador `.exe`, testes automáticos e E2E no app real) |
-| **Linux** | 🧪 **Experimental**. O backend passa nos testes no Ubuntu 24.04 e um **E2E de interface** (36 verificações, WebDriver) cobre workspace, bash real, mensagens entre terminais pelo socket Unix, nós, rotinas, templates, importação endurecida e reinício do app. **Nenhuma pessoa usou a interface no Linux ainda.** Sem instalador: compile do código ([docs/INSTALL.md](docs/INSTALL.md)) |
-| **macOS** | 🧪 **Experimental**. O CI do GitHub (macOS real) compila o app e passa os testes do backend. **Ninguém usou a interface num Mac ainda.** Sem instalador: compile do código |
+| **Linux** | 🧪 **Experimental**. O backend passa nos testes no Ubuntu 24.04, um **E2E de interface** (36 verificações, WebDriver) passa e **a interface foi testada pelo mantenedor**. O CI gera pacotes `deb` e `AppImage` como artefatos (ainda não instalados/testados e sem assinatura; sem release nova). Ou compile do código ([docs/INSTALL.md](docs/INSTALL.md)) |
+| **macOS** | 🧪 **Experimental**. O CI do GitHub (macOS real) compila o app, passa os testes do backend e gera `dmg` como artefato (não instalado/testado e sem assinatura; sem release nova). **Interface ainda não validada** |
 
 Linux e macOS: veja o estado detalhado e como ajudar em [docs/PORTING.md](docs/PORTING.md). O Regente é jovem (versão 0.1.0). Veja o que existe e o que vem a seguir em [docs/FEATURES.md](docs/FEATURES.md) e [docs/ROADMAP.md](docs/ROADMAP.md).
 

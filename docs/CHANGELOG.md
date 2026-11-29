@@ -1,6 +1,11 @@
 # Changelog
 
 ## Não lançado
+- **Linux e CI**: interface Linux validada pelo mantenedor; pacotes `deb`, `AppImage` (Linux) e `dmg` (macOS) gerados como artefatos no CI (ainda não instalados/testados e sem assinatura; sem release nova). macOS segue experimental, sem interface validada.
+- **Interface e usabilidade**: ícones em SVG (substituindo emojis na barra, cabeçalhos, rotinas e barra lateral), exportação de workspace via diálogo nativo "Salvar como", copiar/colar no terminal via plugin de área de transferência e botão direito (com preservação de `AltGr` e `Ctrl+K`), confirmação inline para excluir workspace (fecha com `Escape` ou clique fora) e campos numéricos com gravação ao sair, `Enter`, `Escape` ou clique fora.
+- **Linux/WSL e shell**: shell de login interativo (`-l -i -c`) com fallback para o shell configurado quando `$SHELL` não estiver definido; ConPTY condicional no Windows.
+- **Segurança**: entrega de mensagens recusada em terminais `cmd.exe`; perguntas sem resposta expiram em 24 h; o log de auditoria guarda 5 cópias; o nome do pipe no Windows ganhou sufixo aleatório; a escrita de contexto recusa link simbólico ou junção; a exportação só grava no caminho escolhido em "Salvar como"; limite ao editar notas.
+- **Configurações**: o mínimo do alerta de RAM passou de 100 para 10 MB.
 - **Linux**: E2E de interface por WebDriver (`e2e/run-linux.sh`, 36 verificações: broker/CLI, nós, rotinas, templates, importação endurecida e reinício). Corrige o shell padrão no Unix (usava o `pwsh.exe` do Windows no WSL; agora `$SHELL`).
 - **Linux e macOS (experimental)**: broker por socket Unix, encerramento de grupos de processos, pré-execução por `sh`, pasta de dados por plataforma. Backend testado no Ubuntu 24.04 (56 testes de Rust) e no CI do macOS; interface ainda não validada.
 - Release: `scripts/release.ps1` remove caminhos pessoais dos binários; `tauri.bundle.conf.json` separa os recursos do instalador (`cargo test` funciona em cópia nova).

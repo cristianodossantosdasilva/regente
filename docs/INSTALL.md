@@ -5,10 +5,10 @@
 | Plataforma | Situação | Observações |
 |---|---|---|
 | Windows 10/11 x64 | ✅ Suportado | Precisa do **WebView2 Runtime** (já vem no Windows 11 e nas versões atuais do Windows 10) |
-| Linux | 🧪 Experimental (compilar do código) | Backend e um E2E de interface testados no Ubuntu 24.04; **nenhuma pessoa usou a interface ainda**; sem instalador |
-| macOS | 🧪 Experimental (compilar do código) | O CI do GitHub compila e testa o backend; **ninguém usou a interface num Mac ainda**; sem instalador |
+| Linux | 🧪 Experimental | Backend e E2E de interface passam; **interface testada pelo mantenedor**. O CI gera artefatos `deb` e `AppImage` (ainda não instalados/testados e sem assinatura; sem release nova) |
+| macOS | 🧪 Experimental (compilar do código) | O CI do GitHub compila, testa o backend e gera artefato `dmg` (não instalado/testado e sem assinatura; sem release nova); **interface ainda não validada** |
 
-> Em Linux e macOS **não há binário pronto**: é preciso compilar (seção abaixo). O estado detalhado, o que foi e o que não foi verificado, está em [PORTING.md](PORTING.md). Relatos de quem testar são muito bem-vindos.
+> Em Linux e macOS **não há release publicada com instalador pronto**: os pacotes `deb`, `AppImage` e `dmg` são gerados apenas como artefatos do CI (ainda não instalados/testados e sem assinatura). Para compilar localmente, veja a seção abaixo e [PORTING.md](PORTING.md).
 
 ## Windows: instalador (recomendado)
 
