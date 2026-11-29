@@ -3,7 +3,8 @@
 O broker é o servidor local do Regente. O CLI `regente`, o servidor `regente-mcp` e qualquer integração própria falam com ele por este protocolo. Estável o suficiente para uso, mas ainda **0.x**: pode mudar entre versões (veja o [CHANGELOG](CHANGELOG.md)).
 
 ## Transporte
-- **Windows**: *named pipe* `\\.\pipe\regente-broker-<pid do app>`, com `reject_remote_clients` (clientes remotos são recusados).
+- **Windows**: *named pipe* `\\.\pipe\regente-broker-<pid>-<sufixo aleatório>`, com `reject_remote_clients` (clientes remotos são recusados).
+- **Linux / macOS**: socket Unix em diretório exclusivo do usuário (`0700` no diretório, `0600` no socket).
 - O nome do pipe, o token e o id do terminal chegam ao processo pelas variáveis de ambiente do terminal:
 
 | Variável | Conteúdo |
@@ -39,8 +40,8 @@ Legenda de permissões: **P** = respeita a pausa global; **C** = só coordenador
 ### Mensagens
 | Método | Params | Resultado | Regras |
 |---|---|---|---|
-| `send` | `to`, `body` | `{id}` | P, conexão, anti-loop, 30/min, ≤ 32 KiB; confirmação humana se a conexão a exigir |
-| `ask` | `to`, `body`, `wait?`, `timeoutS?` (5–3600, padrão 300) | `{id}` ou, com `wait`, `{id, reply}` | Igual a `send`; com `wait` bloqueia até o par responder ou estourar o tempo |
+| `send` | `to`, `body` | `{id}` | P, conexão, anti-loop, 30/min, ≤ 32 KiB; confirmação humana se a conexão a exigir; recusa destino `cmd.exe` |
+| `ask` | `to`, `body`, `wait?`, `timeoutS?` (5–3600, padrão 300) | `{id}` ou, com `wait`, `{id, reply}` | Igual a `send`; com `wait` bloqueia até o par responder ou estourar o tempo; perguntas sem resposta expiram em 24 h (preservadas enquanto `--wait` estiver aberto) |
 | `reply` | `id`, `body` | `{ok}` | P; só o destinatário da mensagem `id`; ≤ 32 KiB; o texto é sanitizado |
 | `read` | `peer`, `last?` (1–500, padrão 40) | `{text}` | conexão; saída recente do par sem sequências ANSI |
 | `keys` | `to`, `keys` | `{text, to}` | P, conexão, a conexão precisa ter **Permitir teclas** (origem→destino) e **não** exigir confirmação; escapes `\n` `\t` `\e` `\xNN` `\\`; ≤ 512 bytes; devolve as últimas linhas do alvo |

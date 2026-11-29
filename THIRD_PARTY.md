@@ -4,7 +4,7 @@ Todas de código aberto com licença permissiva. Nenhum código, asset ou texto 
 
 | Pacote | Licença | Uso |
 |---|---|---|
-| Tauri 2, tauri-plugin-dialog/notification/opener | MIT / Apache-2.0 | Shell nativo, diálogos, notificações, abrir links |
+| Tauri 2, tauri-plugin-clipboard-manager/dialog/notification/opener | MIT / Apache-2.0 | Shell nativo, área de transferência, diálogos, notificações, abrir links |
 | React, React DOM | MIT | UI |
 | Vite, @vitejs/plugin-react, TypeScript | MIT / Apache-2.0 | Build |
 | @xterm/xterm, addon-fit, addon-web-links | MIT | Emulador de terminal |

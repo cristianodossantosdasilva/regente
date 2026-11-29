@@ -7,7 +7,7 @@
 - **Segurança**: entrega de mensagens recusada em terminais `cmd.exe`; perguntas sem resposta expiram em 24 h; o log de auditoria guarda 5 cópias; o nome do pipe no Windows ganhou sufixo aleatório; a escrita de contexto recusa link simbólico ou junção; a exportação só grava no caminho escolhido em "Salvar como"; limite ao editar notas.
 - **Configurações**: o mínimo do alerta de RAM passou de 100 para 10 MB.
 - **Linux**: E2E de interface por WebDriver (`e2e/run-linux.sh`, 36 verificações: broker/CLI, nós, rotinas, templates, importação endurecida e reinício). Corrige o shell padrão no Unix (usava o `pwsh.exe` do Windows no WSL; agora `$SHELL`).
-- **Linux e macOS (experimental)**: broker por socket Unix, encerramento de grupos de processos, pré-execução por `sh`, pasta de dados por plataforma. Backend testado no Ubuntu 24.04 (56 testes de Rust) e no CI do macOS; interface ainda não validada.
+- **Linux e macOS (experimental)**: broker por socket Unix, encerramento de grupos de processos, pré-execução por `sh`, pasta de dados por plataforma. Backend testado no Ubuntu 24.04 (56 testes de Rust) e no CI do macOS; interface Linux validada pelo mantenedor e macOS segue sem interface validada.
 - Release: `scripts/release.ps1` remove caminhos pessoais dos binários; `tauri.bundle.conf.json` separa os recursos do instalador (`cargo test` funciona em cópia nova).
 - `regente peers` com identidade e estado; `status`, `notify`, `debug`, `keys` (permissão por conexão); notas por faixa/`edit`/`write`; `ask --batch`.
 - Coordenador: `recruit`/`connect`/`dismiss` por CLI e MCP (máx. 6 recrutados, sem recursão, pausa e auditoria).

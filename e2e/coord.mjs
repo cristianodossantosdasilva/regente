@@ -70,7 +70,7 @@ await page.select(".toolbar select", "shell");
 await sleep(2000);
 await page.evaluate(() => document.querySelector(".node-hdr").dispatchEvent(new MouseEvent("dblclick", { bubbles: true })));
 await sleep(400);
-await page.keyboard.type("Maestro");
+await page.keyboard.type("Chefe");
 await page.keyboard.press("Enter");
 await sleep(400);
 
@@ -95,12 +95,12 @@ const out = await termText(0);
 check("CLI confirma o recrutamento", out.includes("recrutado: Worker"));
 
 // 4) peers enxerga o recrutado e o recrutado enxerga o coordenador
-await typeInTitle("Maestro", "regente peers");
-const seen = await waitFor(async () => ((await textOf("Maestro")).includes("<-> Worker") ? true : null));
-check("`regente peers` do coordenador lista o Worker", !!seen, seen ? "" : (await textOf("Maestro")).slice(-260));
+await typeInTitle("Chefe", "regente peers");
+const seen = await waitFor(async () => ((await textOf("Chefe")).includes("<-> Worker") ? true : null));
+check("`regente peers` do coordenador lista o Worker", !!seen, seen ? "" : (await textOf("Chefe")).slice(-260));
 await sleep(1500);
 await typeInTitle("Worker", "regente peers");
-const back = await waitFor(async () => ((await textOf("Worker")).includes("<-> Maestro") ? true : null));
+const back = await waitFor(async () => ((await textOf("Worker")).includes("<-> Chefe") ? true : null));
 check("o recrutado enxerga o coordenador", !!back);
 
 // 5) limite de coordenação: recrutado não é coordenador
@@ -110,7 +110,7 @@ check("recrutado não pode recrutar (sem recursão)", !!noRec);
 await shot(page, "20-coordenador");
 
 // 6) dismiss remove o terminal
-await typeInTitle("Maestro", "regente dismiss Worker");
+await typeInTitle("Chefe", "regente dismiss Worker");
 const gone = await waitFor(async () => (!(await titles()).includes("Worker") ? true : null));
 check("`regente dismiss` remove o terminal recrutado", !!gone, (await titles()).join(","));
 

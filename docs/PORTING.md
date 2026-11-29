@@ -2,14 +2,12 @@
 
 **Estado atual: Windows é suportado; Linux e macOS são experimentais** (no Linux o backend, o E2E e a interface foram testados pelo mantenedor; no macOS o backend compila e passa no CI, sem interface validada). Este documento descreve o que foi feito e o que falta. O Tauri, o React, o xterm.js e o `portable-pty` já são multiplataforma; o que prende o projeto ao Windows é um conjunto **pequeno e bem localizado** de pontos, listado abaixo.
 
-> Nenhuma das mudanças abaixo foi feita nem testada: o mantenedor desenvolve no Windows. Quem fizer o port deve **rodar a suíte de testes na plataforma** (veja [TESTING.md](TESTING.md)) e abrir um PR por etapa.
-
 ## Estado do port
 O código das etapas 1 a 6 abaixo está escrito e **foi exercitado no Linux**; no macOS, **validado apenas pelo CI do GitHub** (runner `macos-latest`: compila o app e passa os testes do backend).
 
 | Verificação | Resultado |
 |---|---|
-| Windows: toda a suíte (a lógica de conexão é compartilhada com o socket Unix) | ✅ 59 testes de Rust, 42 do front |
+| Windows: toda a suíte (a lógica de conexão é compartilhada com o socket Unix) | ✅ 68 testes de Rust, 51 do front |
 | **Linux** (Ubuntu 24.04 em WSL2): `cargo test --workspace -- --test-threads=1` | ✅ **56 testes**: 42 de unidade, **9 de integração do broker com PTYs reais e socket Unix** (tokens por terminal, coordenador, `keys`, rotinas e pré-execução, pausa, linha enorme), a carga de 20 terminais e os do MCP |
 | Linux: `tsc` e `npm test` | ✅ 42 testes do front |
 | Linux: compilar o app (`npx tauri build --debug --no-bundle`) | ✅ |
@@ -100,8 +98,8 @@ sudo apt install build-essential curl wget file libxdo-dev libssl-dev \
 - **Fazer**: usar `std::env::consts::EXE_SUFFIX`. Garantir que, no pacote, `regente` e `regente-mcp` fiquem num diretório que o app põe no `PATH` dos terminais.
 
 ### 6. Shell padrão e detecção de comandos
-- **Hoje**: `sys.rs` já escolhe `which` fora do Windows, mas o shell padrão e os perfis assumem `pwsh`/PowerShell. `src/lib/spawn.ts` tem um ramo POSIX (`sh -c '…'; exec $SHELL`) que **nunca foi exercitado**.
-- **Fazer**: padrão `$SHELL` (ou `bash`/`zsh`); revisar `spawn.ts` e `sys.rs::default_shell`; testar a injeção por *bracketed paste* em `bash` e `zsh` e a regra "vira comentário" (`#` funciona em shells POSIX).
+- **Atual**: `sys.rs` usa `which` fora do Windows e `$SHELL` (ou `/bin/sh`) como padrão; `src/lib/spawn.ts` usa `-l -i -c` com fallback para o shell recebido (`exec "${SHELL:-<shell>}" -i`), já coberto por teste unitário e pelo E2E no Linux.
+- **Fazer**: revisar eventuais casos de borda da injeção por *bracketed paste* no `bash` do macOS.
 
 ### 7. Janela, ícones e empacotamento
 - **Atual**: o CI já gera alvos `deb`, `AppImage` (Linux) e `dmg` (macOS) como artefatos, ainda não instalados/testados e sem assinatura (sem release nova).

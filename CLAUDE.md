@@ -17,8 +17,8 @@ Tauri 2 (Rust) + React/TypeScript/Vite. Terminal: xterm.js + `portable-pty` (Con
 ## Comandos
 ```
 npm install                 # uma vez
-npm test                    # vitest (42 testes)
-cargo test --workspace -- --test-threads=1   # Rust (59 testes, incl. e2e do broker com PTY real e carga de 20 terminais)
+npm test                    # vitest (51 testes)
+cargo test --workspace -- --test-threads=1   # Rust no Windows (68 testes, incl. e2e do broker com PTY real e carga de 20 terminais)
 npx tauri dev               # desenvolvimento
 npx tauri build --no-bundle # app em target/release/regente-app.exe
 cargo build --release -p regente-cli   # (antes do instalador: `npx tauri build --config src-tauri/tauri.bundle.conf.json` embute estes .exe; `cargo test` e `tauri build --no-bundle` não precisam dele) regente.exe + regente-mcp.exe (ficam ao lado do app → entram no PATH dos terminais)

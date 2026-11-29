@@ -49,7 +49,7 @@ Terminais fora da tela (ou com zoom abaixo de 30 %) ficam **dormentes**: a tela 
 ## Tipos de nó
 | Nó | Para quê | Detalhes |
 |---|---|---|
-| **Terminal** | Shell ou agente | ConPTY real, xterm-256color, truecolor, links clicáveis, copiar/colar. Cabeçalho mostra estado, CPU/RAM, branch do git |
+| **Terminal** | Shell ou agente | ConPTY real, xterm-256color, truecolor, links clicáveis, copiar/colar (`Ctrl+C` com seleção / `Ctrl+V` e botão direito: copia a seleção ou cola). Cabeçalho mostra estado, CPU/RAM, branch do git |
 | **Nota** | Memória compartilhada | Markdown com *preview*. Agentes conectados podem ler e escrever pelo CLI/MCP. Espelhada em `<raiz>\.regente\notes\*.md` |
 | **Esboço** | Desenho livre | Caneta, retângulo, seta |
 | **Diagrama** | Caixas e ligações | Para desenhar arquiteturas e fluxos rápidos |
@@ -100,8 +100,9 @@ O agente roda **dentro do seu shell** (`pwsh`/PowerShell), então aliases e o `P
 - **Anti-loop**: uma cadeia de mensagens entre agentes tem profundidade máxima de 4 e vale por 10 minutos; digitar no terminal zera a cadeia.
 - **Taxa**: no máximo 30 mensagens por minuto por agente.
 - **Texto**: caracteres de controle e sequências de escape são removidos das mensagens.
+- **Expiração de perguntas**: perguntas sem resposta expiram após **24 horas** (se o remetente ainda estiver aguardando com `--wait`, a pendência é preservada).
 
-Como as mensagens aparecem no destino: para agentes de interface de texto, entram por *bracketed paste* e Enter. Em um shell comum entram como **comentário** (`# …`), para nunca serem executadas.
+Como as mensagens aparecem no destino: para agentes de interface de texto, entram por *bracketed paste* e Enter. Em um shell comum entram como **comentário** (`# …`), para nunca serem executadas. **Terminais `cmd.exe` recusam a entrega de mensagens**, pois `cmd.exe` executaria o texto como comando — use PowerShell ou um shell POSIX.
 
 ## O CLI `regente` e o MCP
 Dentro de qualquer terminal do Regente existem `REGENTE_PIPE`, `REGENTE_TOKEN`, `REGENTE_TERMINAL` e o `regente` no `PATH`.
@@ -162,6 +163,7 @@ No cabeçalho de um terminal, o botão **Criar git worktree** (ou a paleta) perg
 | `Ctrl+K` | Paleta de comandos |
 | `Ctrl+Shift+F` | Busca global (nós, notas e saída dos terminais) |
 | `Ctrl+B` | Abrir/fechar a barra lateral |
+| `Ctrl+C` / `Ctrl+V` / botão direito (no terminal) | Copia a seleção (`Ctrl+C` com texto selecionado) ou cola (`Ctrl+V`); botão direito copia se houver seleção ou cola caso contrário |
 | `Ctrl` + roda / `Ctrl +` / `Ctrl −` | Zoom |
 | `Ctrl+0` / `Ctrl+1` | Zoom 100 % / ajustar tudo |
 | `Delete` | Excluir o nó ou a conexão selecionados |
@@ -197,6 +199,7 @@ Engrenagem na barra superior:
 | `orquestração pausada pelo usuário` | Despause (botão Pausar ou paleta) |
 | `limite de profundidade (4) excedido` | Possível loop entre agentes. Digite algo no terminal para zerar a cadeia e revise o fluxo |
 | Agente não aparece na lista de perfis | O comando não está no `PATH` do Windows. Instale a ferramenta ou ajuste o comando do perfil |
+| Mensagem recusada: destino é `cmd.exe` | O `cmd.exe` executaria a mensagem como comando; use um terminal PowerShell ou shell POSIX |
 | Mensagem aparece como `# …` num terminal | É esperado em shell comum (vira comentário). Agentes de interface de texto recebem a mensagem normalmente |
 | Terminal "aguardando entrada" parado | O agente pediu aprovação; aprove no próprio terminal |
 | App lento com muitos terminais | Afaste o zoom (< 30 %) para dormência; reduza o *scrollback*; veja o alerta de RAM |

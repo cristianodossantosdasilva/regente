@@ -4,8 +4,8 @@ O Regente tem **três camadas** de teste. Toda regra nova precisa de teste (veja
 
 | Camada | Comando | O que cobre | Contagem atual |
 |---|---|---|---|
-| Front-end (vitest + jsdom) | `npm test` | Geometria, estado do agente, spawn, migração do workspace, rotinas, templates, Markdown, realce, importação endurecida, renderização básica | 42 |
-| Rust: unidade + integração | `cargo test --workspace -- --test-threads=1` | Orquestrador (regras puras), broker com **PTYs reais**, persistência, ANSI, 20 terminais simultâneos, CLI/MCP | 59 |
+| Front-end (vitest + jsdom) | `npm test` | Geometria, estado do agente, spawn, migração do workspace, rotinas, templates, Markdown, realce, importação endurecida, exportação, `NumberInput`, renderização básica | 51 |
+| Rust: unidade + integração | `cargo test --workspace -- --test-threads=1` | Orquestrador (regras puras), broker com **PTYs reais**, persistência, ANSI, 20 terminais simultâneos, CLI/MCP | 68 (Windows) |
 | E2E no app real | `bash e2e/run-all.sh` | A interface e o CLI de ponta a ponta, num app **instalado/compilado de verdade** (WebView2 + DevTools) | 65 verificações + restauração/memória |
 
 > `--test-threads=1` é obrigatório nos testes Rust: eles abrem terminais e pipes reais e não são feitos para rodar em paralelo.
@@ -27,7 +27,7 @@ Para um teste específico: `cargo test -p regente-app --test broker_e2e -- --tes
 | `src/lib/lib.test.ts` | Geometria, estado do agente, spawn, `migrate`, `hardenImported`, `isInside` |
 | `src/lib/routines.test.ts` | `isDue`, `nextRun`, `sanitizeRoutine` |
 | `src/lib/templates.test.ts` | Capturar/instanciar/validar templates |
-| `src/lib/content.test.ts`, `src/render.test.tsx` | Markdown, realce, renderização |
+| `src/lib/content.test.ts`, `src/render.test.tsx`, `src/export.test.ts`, `src/numberInput.test.tsx` | Markdown, realce, renderização, exportação e `NumberInput` |
 | `src-tauri/src/orchestrator.rs` (módulo `tests`) | Todas as regras de orquestração, sem I/O |
 | `src-tauri/src/broker.rs` (módulo `tests`) | `sanitize`, `decode_escapes`, `slice_lines`, `edit_once`, `run_pre` |
 | `src-tauri/tests/broker_e2e.rs` | **Todos os métodos do broker** contra um broker real com PTYs reais |

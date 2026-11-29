@@ -5,15 +5,15 @@ Objetivo: orquestração automatizada de agentes de código num canvas, leve, lo
 ## Núcleo de orquestração
 | Função | Estado |
 |---|---|
-| Terminais reais (ConPTY) num canvas infinito; estado do agente; CPU/RAM | ✅ |
-| Conexões direcionais, anti-loop, pausa global, confirmação humana, log de auditoria | ✅ |
+| Terminais reais (ConPTY no Windows / PTY no Unix) num canvas infinito; copiar/colar (botão direito e `Ctrl+C`/`V`); estado do agente; CPU/RAM | ✅ |
+| Conexões direcionais, anti-loop, pausa global, confirmação humana, recusa de entrega em `cmd.exe`, expiração de 24 h em perguntas sem resposta, log de auditoria | ✅ |
 | CLI `regente` e MCP: `peers`, `send`, `ask --wait`, `reply`, `read` | ✅ |
 | `ask --batch` (vários agentes em paralelo, saída JSON) | ✅ |
 | Notas compartilhadas: ler por faixa, `add`, `edit` por trecho único, `write` | ✅ |
 | `peers` com nome próprio, estado ocioso/ocupado e notas travadas | 🔜 |
-| `regente debug` (diagnóstico do pipe/token/terminal) | 🔜 |
-| `status` de trabalho por terminal (estado + progresso) visível na barra lateral | 🔜 |
-| `notify` ao usuário (notificação do sistema, com limite de taxa) | 🔜 |
+| `regente debug` (diagnóstico do pipe/token/terminal) | ✅ |
+| `status` de trabalho por terminal (estado + progresso) visível na barra lateral | ✅ |
+| `notify` ao usuário (notificação do sistema, com limite de taxa) | ✅ |
 | `keys`: enviar teclas/escapes a um par (menus interativos), com permissão por conexão | ✅ |
 | Notas ligadas a arquivos `.md` externos (edição reflete no disco) e fichários (pilhas de notas) | 🔜 |
 | Papel por agente (instrução inicial) | ✅ |
