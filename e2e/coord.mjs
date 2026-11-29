@@ -80,6 +80,9 @@ const denied = await waitFor(async () => ((await termText(0)).includes("apenas t
 check("sem ser coordenador, `regente recruit` é negado", !!denied);
 
 // 2) marca como coordenador pela paleta
+// como o usuário faz: clica no cabeçalho (tira o foco do terminal) e usa Ctrl+K
+await (await page.$(".node-hdr .title")).click();
+await sleep(300);
 await palette("coordenador");
 const badge = await waitFor(async () => ((await page.$$eval(".node-hdr .chip", (c) => c.some((x) => x.classList.contains("coord")))) ? true : null));
 check("paleta marca o terminal como coordenador (chip .coord)", !!badge);

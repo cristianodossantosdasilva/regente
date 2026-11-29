@@ -160,7 +160,7 @@ No cabeçalho de um terminal, o botão **Criar git worktree** (ou a paleta) perg
 ## Atalhos
 | Atalho | Ação |
 |---|---|
-| `Ctrl+K` | Paleta de comandos |
+| `Ctrl+K` | Paleta de comandos. Dentro de um terminal, vai para o agente: clique no cabeçalho antes, ou use o botão **Ctrl K** da barra |
 | `Ctrl+Shift+F` | Busca global (nós, notas e saída dos terminais) |
 | `Ctrl+B` | Abrir/fechar a barra lateral |
 | `Ctrl+C` / `Ctrl+V` / botão direito (no terminal) | Copia a seleção (`Ctrl+C` com texto selecionado) ou cola (`Ctrl+V`); botão direito copia se houver seleção ou cola caso contrário |

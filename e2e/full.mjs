@@ -61,7 +61,7 @@ await shot(page, "10-dois-terminais");
 await waitFor(async () => (await termText(0)).includes("PS "));
 const t0 = await termText(0);
 check("terminal mostra prompt do PowerShell", t0.includes("PS "), t0.trim().slice(0, 60));
-check("cwd do terminal = raiz do workspace", /Regente>/.test(t0), t0.trim().slice(0, 60));
+check("cwd do terminal = raiz do workspace", t0.includes(`${ROOT.split("/").pop()}>`), t0.trim().slice(0, 60));
 
 // 4) enquadra tudo (Ctrl+1) e conecta por arraste: ponto de A -> B
 await page.keyboard.down("Control"); await page.keyboard.press("1"); await page.keyboard.up("Control");

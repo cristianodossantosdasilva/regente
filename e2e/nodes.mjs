@@ -125,7 +125,7 @@ await shot(page, "40-todos-os-nos");
 await page.select(".toolbar select", "shell");
 await sleep(2500);
 await fit();
-const gitChip = await waitFor(async () => (await page.$$eval(".chip", (c) => c.map((x) => x.textContent).find((t) => t.includes("⎇")))) ?? null, 15000);
+const gitChip = await waitFor(async () => (await page.$$eval(".chip", (c) => c.filter((x) => x.title === "git").map((x) => x.textContent)[0])) ?? null, 15000);
 check("cabeçalho do terminal mostra a branch git", !!gitChip, gitChip ?? "");
 const termHdr = (await page.$$(".node-hdr")).at(-1);
 await termHdr.evaluate((el) => [...el.querySelectorAll("button")].find((b) => b.title.includes("worktree"))?.click());

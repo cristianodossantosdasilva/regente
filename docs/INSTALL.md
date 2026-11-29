@@ -15,7 +15,7 @@
 1. Baixe `Regente_<versão>_x64-setup.exe` da página de *Releases* do repositório.
 2. **Confira a integridade**: compare o SHA-256 do arquivo com o publicado na release.
    ```powershell
-   Get-FileHash .\Regente_0.1.0_x64-setup.exe -Algorithm SHA256
+   Get-FileHash .\Regente_0.2.0_x64-setup.exe -Algorithm SHA256
    ```
 3. Execute o instalador. Ele instala **apenas para o seu usuário** (sem administrador) em `%LOCALAPPDATA%\Regente`, com:
    - `regente-app.exe` (o aplicativo),

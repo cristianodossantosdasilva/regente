@@ -35,6 +35,9 @@ function NodeFrameInner({ node, zoom, vx, vy, selected, snapOn, grid, accent, he
 
   const startMove = (e: React.PointerEvent) => {
     if ((e.target as HTMLElement).closest("button, input")) return;
+    // o arraste cancela o padrão do navegador: sem isto o foco fica no terminal e o Ctrl+K não abre a paleta
+    const focused = document.activeElement as HTMLElement | null;
+    if (focused?.closest(".xterm")) focused.blur();
     const { x, y } = node;
     dragWith(e, (dx, dy) => updateNode(node.id, { x: snap(x + dx / zoom, grid, snapOn), y: snap(y + dy / zoom, grid, snapOn) }));
   };

@@ -16,7 +16,8 @@ $env:INCLUDE = "$sdk\Include\$ver\um;$sdk\Include\$ver\shared;$sdk\Include\$ver\
 npm ci
 cargo build --release -p regente-cli
 npx tauri build --config src-tauri/tauri.bundle.conf.json
-$setup = Get-ChildItem "target\release\bundle\nsis\*-setup.exe" | Select-Object -First 1
+# o instalador recém-gerado: instaladores de versões anteriores continuam na pasta
+$setup = Get-ChildItem "target\release\bundle\nsis\*-setup.exe" | Sort-Object LastWriteTime -Descending | Select-Object -First 1
 $sha = [System.Security.Cryptography.SHA256]::Create()
 $hash = ([System.BitConverter]::ToString($sha.ComputeHash([System.IO.File]::ReadAllBytes($setup.FullName))) -replace "-", "").ToLower()
 "$hash *$($setup.Name)" | Set-Content -Encoding ascii (Join-Path $setup.DirectoryName "SHA256SUMS.txt")

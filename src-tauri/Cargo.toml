@@ -1,6 +1,6 @@
 [package]
 name = "regente-app"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 description = "Regente - canvas de agentes de código (uso pessoal)"
 default-run = "regente-app"
