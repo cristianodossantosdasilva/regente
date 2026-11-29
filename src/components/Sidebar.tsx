@@ -1,3 +1,4 @@
+import { Icon } from "./Icon";
 import { useRef, useState } from "react";
 import { createAndOpenWorkspace, deleteWorkspace, exportWorkspace, focusNode, importWorkspaceFile, openWorkspace, pickDirectory, setPaused } from "../actions";
 import { t } from "../lib/i18n";
@@ -29,7 +30,7 @@ function Agents() {
             <div className="grow">
               <div className="row-title">{n.title}</div>
               <div className="muted small">
-                <span className={`st-${st}`}>● {t(`agent.state.${st}`)}</span>
+                <span className={`st-${st}`}>{t(`agent.state.${st}`)}</span>
                 {g && ` · ⎇ ${g.branch}${g.dirty ? "*" : ""}`}
               </div>
             </div>
@@ -59,7 +60,7 @@ function Activity() {
   return (
     <div className="list">
       <button className={`pause ${paused ? "on" : ""}`} onClick={() => void setPaused(!paused)}>
-        {paused ? `⏵ ${t("activity.resume")}` : `⏸ ${t("activity.pause")}`}
+        <Icon name={paused ? "play" : "pause"} size={13} /> {t(paused ? "activity.resume" : "activity.pause")}
       </button>
       {paused && <p className="warn small">{t("activity.paused")}</p>}
       {activity.length === 0 && <p className="muted">{t("activity.none")}</p>}
@@ -80,6 +81,7 @@ function Activity() {
 }
 
 function Workspaces() {
+  const [deleting, setDeleting] = useState<string | null>(null);
   const list = useStore((s) => s.list);
   const ws = useStore((s) => s.ws);
   const [name, setName] = useState("");
@@ -105,9 +107,14 @@ function Workspaces() {
             <div className="row-title">{w.name}</div>
             <div className="muted small">{w.root || "—"}</div>
           </div>
-          <button className="icon" title={t("ws.delete")} onClick={() => confirmDelete(w.id, w.name)}>
-            🗑
+          <button className="icon" title={t("ws.delete")} onClick={() => setDeleting(deleting === w.id ? null : w.id)}>
+            <Icon name="trash" size={14} />
           </button>
+          {deleting === w.id && (
+            <button className="danger" onClick={() => void deleteWorkspace(w.id).then(() => setDeleting(null))}>
+              {t("ws.delete")}?
+            </button>
+          )}
         </div>
       ))}
       <div className="inline">
@@ -129,16 +136,12 @@ function Workspaces() {
   );
 }
 
-function confirmDelete(id: string, name: string) {
-  if (window.confirm(`${t("ws.delete")}: ${name}?`)) void deleteWorkspace(id);
-}
-
 export function Sidebar() {
   const tab = useStore((s) => s.ui.tab);
   const paused = useStore((s) => s.paused);
   const tabs = [
     ["agents", t("side.agents")],
-    ["activity", `${t("side.activity")}${paused ? " ⏸" : ""}`],
+    ["activity", `${t("side.activity")}${paused ? " (||)" : ""}`],
     ["workspaces", t("side.workspaces")],
   ] as const;
   return (

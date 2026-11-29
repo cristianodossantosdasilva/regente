@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { updateNode } from "../../actions";
 import { t } from "../../lib/i18n";
 import type { BrowserNode } from "../../types";
@@ -8,6 +8,7 @@ export const isLocalUrl = (u: string) => /^https?:\/\/(localhost|127\.0\.0\.1)(:
 
 export function BrowserView({ node }: { node: BrowserNode }) {
   const [url, setUrl] = useState(node.url);
+  useEffect(() => setUrl(node.url), [node.url]);
   const [reload, setReload] = useState(0);
   const ok = isLocalUrl(node.url);
   return (

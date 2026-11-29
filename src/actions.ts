@@ -175,15 +175,17 @@ export async function deleteWorkspace(id: string) {
   await refreshList();
 }
 
-export function exportWorkspace() {
+export async function exportWorkspace() {
   const ws = getState().ws;
   if (!ws) return;
-  const blob = new Blob([JSON.stringify(ws, null, 2)], { type: "application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = `${slug(ws.name)}.regente.json`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  try {
+    // A janela "Salvar como" abre no backend; null = o usuário cancelou.
+    const path = await api.exportJson(`${slug(ws.name)}.regente.json`, JSON.stringify(ws, null, 2));
+    if (!path) return;
+    toast(t("ws.exported", { path }));
+  } catch (e) {
+    toast(t("ws.exportError", { error: String(e) }));
+  }
 }
 
 export async function importWorkspaceFile(file: File) {

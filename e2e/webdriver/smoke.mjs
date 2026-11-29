@@ -46,7 +46,7 @@ try {
   await s.shortcut("k", { ctrlKey: true });
   await sleep(500);
   await s.keys(await s.find(".modal .big"), "coordenador" + ENTER);
-  const crown = await waitFor(async () => ((await s.exec("return [...document.querySelectorAll('.node-hdr .chip')].some((c)=>c.textContent.includes('\\u{1F451}'));")) ? true : null));
+  const crown = await waitFor(async () => ((await s.exec("return [...document.querySelectorAll('.node-hdr .chip')].some((c)=>c.classList.contains('coord'));")) ? true : null));
   check("paleta marca o terminal como coordenador", !!crown);
   await sleep(1200);
   await s.typeIn(first, "regente recruit shell --name Worker");

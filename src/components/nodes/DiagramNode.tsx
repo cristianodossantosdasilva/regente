@@ -3,7 +3,8 @@ import { updateNode } from "../../actions";
 import { borderPoint, center } from "../../lib/geometry";
 import { t } from "../../lib/i18n";
 import { uid } from "../../lib/workspace";
-import { askText } from "../../store";
+import { askText, getState } from "../../store";
+import { dragWith } from "../drag";
 import type { DiagramBox, DiagramNode } from "../../types";
 
 export function DiagramView({ node }: { node: DiagramNode }) {
@@ -35,16 +36,14 @@ export function DiagramView({ node }: { node: DiagramNode }) {
     setSel(b.id);
     const start = toLocal(e);
     const { x, y } = b;
-    const move = (ev: PointerEvent) => {
-      const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(svg.current!.getScreenCTM()!.inverse());
-      setBoxes(node.boxes.map((o) => (o.id === b.id ? { ...o, x: Math.round(x + p.x - start.x), y: Math.round(y + p.y - start.y) } : o)));
-    };
-    const up = () => {
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", up);
-    };
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", up);
+    const matrix = svg.current?.getScreenCTM()?.inverse();
+    if (!matrix) return;
+    dragWith(e, (_dx, _dy, ev) => {
+      const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(matrix);
+      // lê as caixas atuais: outra alteração durante o arraste não é desfeita
+      const live = getState().ws?.nodes.find((n) => n.id === node.id) as DiagramNode | undefined;
+      if (live) setBoxes(live.boxes.map((o) => (o.id === b.id ? { ...o, x: Math.round(x + p.x - start.x), y: Math.round(y + p.y - start.y) } : o)));
+    });
   };
 
   const edit = async (b: DiagramBox) => {

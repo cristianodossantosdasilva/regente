@@ -155,17 +155,14 @@ export function Canvas() {
     dragWith(
       e,
       (_dx, _dy, ev) => setConnecting({ from: id, x: ev.clientX - box.left, y: ev.clientY - box.top }),
-      () => {
+      (ev) => {
         setConnecting(null);
+        if (ev.type === "pointercancel") return;
+        const el = document.elementFromPoint(ev.clientX, ev.clientY)?.closest("[data-node-id]") as HTMLElement | null;
+        const to = el?.dataset.nodeId;
+        if (to && to !== id) addEdge(id, to);
       },
     );
-    const finish = (ev: PointerEvent) => {
-      const el = document.elementFromPoint(ev.clientX, ev.clientY)?.closest("[data-node-id]") as HTMLElement | null;
-      const to = el?.dataset.nodeId;
-      if (to && to !== id) addEdge(id, to);
-      window.removeEventListener("pointerup", finish);
-    };
-    window.addEventListener("pointerup", finish);
   }, []);
 
   const visibleIds = useMemo(() => {

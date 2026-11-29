@@ -93,7 +93,7 @@ try {
   await sleep(800);
   await s.keys(await s.find(".modal input, .modal .big"), ROOT + "");
   check("importar pede a pasta raiz e abre o workspace", !!(await waitFor(async () => ((await s.nodeTitles()).includes("Nota importada") ? true : null), 15000)), (await s.nodeTitles()).join(","));
-  check("importado: o terminal perde o poder de coordenador", !(await s.exec("return [...document.querySelectorAll('.node-hdr .chip')].some((c)=>c.textContent.includes('\\u{1F451}'));")));
+  check("importado: o terminal perde o poder de coordenador", !(await s.exec("return [...document.querySelectorAll('.node-hdr .chip')].some((c)=>c.classList.contains('coord'));")));
   check("importado: a pré-execução hostil nunca rodou", !fs.existsSync("/tmp/regente-hostil"));
   const importedCount = (await s.nodeTitles()).length;
 

@@ -141,7 +141,7 @@ const titles = await nodeTitles();
 check("novo terminal aberto no worktree", titles.some((t) => t.includes("ideia-x")), titles.join(","));
 
 // ---- Tema claro + configurações
-await clickBtn("⚙", ".toolbar button");
+await page.click('.toolbar [data-cmd="settings"]');
 await sleep(400);
 await page.select(".modal select", "light");
 await sleep(500);

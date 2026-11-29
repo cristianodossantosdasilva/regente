@@ -46,6 +46,7 @@ export const api = {
   wsLoad: (id: string) => invoke<{ text: string; recovered: boolean }>("ws_load", { id }),
   wsSave: (id: string, text: string) => invoke<void>("ws_save", { id, text }),
   wsDelete: (id: string) => invoke<void>("ws_delete", { id }),
+  exportJson: (name: string, text: string) => invoke<string | null>("export_json", { name, text }),
   configLoad: (name: string) => invoke<string | null>("config_load", { name }),
   configSave: (name: string, text: string) => invoke<void>("config_save", { name, text }),
   readText: (path: string) => invoke<string>("fs_read_text", { path }),

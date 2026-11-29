@@ -10,6 +10,7 @@ import type { FileNode } from "../../types";
 export function FileView({ node }: { node: FileNode }) {
   const [content, setContent] = useState<{ kind: "code" | "md" | "img" | "err"; data: string } | null>(null);
   const [path, setPath] = useState(node.path);
+  useEffect(() => setPath(node.path), [node.path]);
 
   useEffect(() => {
     if (!node.path) return setContent(null);

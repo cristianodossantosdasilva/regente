@@ -11,6 +11,8 @@
   "ws.delete": "Delete",
   "ws.export": "Export",
   "ws.import": "Import",
+  "ws.exported": "Workspace exported to {path}",
+  "ws.exportError": "Failed to export workspace: {error}",
   "ws.recovered": "The main file was corrupted; restored from the latest backup.",
   "ws.list": "Workspaces",
   "side.agents": "Agents",

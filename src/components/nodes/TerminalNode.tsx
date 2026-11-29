@@ -2,6 +2,7 @@ import { FitAddon } from "@xterm/addon-fit";
 import { WebLinksAddon } from "@xterm/addon-web-links";
 import { Terminal } from "@xterm/xterm";
 import "@xterm/xterm/css/xterm.css";
+import { readText, writeText } from "@tauri-apps/plugin-clipboard-manager";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { memo, useEffect, useRef } from "react";
 import { createWorktreeFor, updateNode } from "../../actions";
@@ -10,6 +11,7 @@ import { buildSpawnPlan, gridFor } from "../../lib/spawn";
 import { t } from "../../lib/i18n";
 import { getState, setState, useStore } from "../../store";
 import type { AgentProfile, AgentState, TerminalNode as TNode } from "../../types";
+import { Icon } from "../Icon";
 import { HDR, NodeFrame } from "../NodeFrame";
 
 /** Abaixo deste zoom o terminal vira um resumo em texto (sem xterm): economiza CPU e memória. */
@@ -81,7 +83,7 @@ function XtermBody({ node, zoom, live }: { node: TNode; zoom: number; live: bool
       scrollback: st.scrollbackLines,
       cursorBlink: true,
       theme: THEMES[st.theme],
-      windowsPty: { backend: "conpty" },
+      windowsPty: /pwsh|powershell/i.test(getState().info?.defaultShell ?? "powershell") ? { backend: "conpty" } : undefined,
       allowProposedApi: false,
     });
     termRef.current = term;
@@ -91,21 +93,42 @@ function XtermBody({ node, zoom, live }: { node: TNode; zoom: number; live: bool
     const g = gridFor(node.w, node.h - HDR, st.fontSize);
     term.resize(g.cols, g.rows);
 
-    // Ctrl+C copia quando há seleção; Ctrl+V cola (com bracketed paste via term.paste).
+    // Como nos terminais atuais: botão direito copia a seleção ou, sem seleção, cola.
+    // Ctrl+C / Ctrl+Shift+C copiam quando há seleção; Ctrl+V / Ctrl+Shift+V colam (bracketed paste via term.paste).
+    const copy = () => {
+      void writeText(term.getSelection()).catch((e) => console.error("falha ao copiar", e));
+      term.clearSelection();
+    };
+    const paste = () => {
+      void readText()
+        .then((tx) => tx && term.paste(tx))
+        .catch((e) => console.error("falha ao colar", e));
+    };
     term.attachCustomKeyEventHandler((e) => {
       if (e.type !== "keydown") return true;
       const ctrl = e.ctrlKey || e.metaKey;
-      if (ctrl && (e.key === "c" || e.key === "C") && term.hasSelection()) {
-        void navigator.clipboard.writeText(term.getSelection());
-        term.clearSelection();
+      const key = e.key.toLowerCase();
+      if (ctrl && key === "c" && term.hasSelection()) {
+        e.preventDefault();
+        copy();
         return false;
       }
-      if (ctrl && (e.key === "v" || e.key === "V")) {
-        void navigator.clipboard.readText().then((tx) => term.paste(tx));
+      if (ctrl && key === "v") {
+        e.preventDefault(); // sem isto o WebView também cola e o texto entra duplicado
+        paste();
         return false;
       }
       return true;
     });
+    const el = host.current;
+    const onContextMenu = (e: MouseEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (term.hasSelection()) copy();
+      else paste();
+      term.focus();
+    };
+    el.addEventListener("contextmenu", onContextMenu, true);
     let lastReset = 0;
     const dataSub = term.onData((d) => {
       api.write(node.id, d).catch(() => {});
@@ -137,6 +160,7 @@ function XtermBody({ node, zoom, live }: { node: TNode; zoom: number; live: bool
 
     return () => {
       cancelled = true;
+      el.removeEventListener("contextmenu", onContextMenu, true);
       off();
       dataSub.dispose();
       api.setStreaming(node.id, false).catch(() => {});
@@ -203,8 +227,8 @@ function TerminalViewInner({
       )}
       <span className={`chip st-${st}`} title={t(`agent.state.${st}`)}>{t(`agent.state.${st}`)}</span>
       {node.coordinator && (
-        <span className="chip" title={t("coord.hint")}>
-          👑
+        <span className="chip coord" title={t("coord.hint")}>
+          <Icon name="crown" size={11} />
         </span>
       )}
       {work && (

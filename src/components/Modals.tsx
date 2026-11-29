@@ -138,7 +138,7 @@ export function SettingsModal() {
         </label>
         <label>
           {t("settings.fontSize")}
-          <input type="number" min={8} max={28} value={s.fontSize} onChange={(e) => set({ fontSize: Number(e.target.value) || 13 })} />
+          <NumberInput value={s.fontSize} min={8} max={28} fallback={13} onCommit={(v) => set({ fontSize: v })} />
         </label>
         <label>
           {t("settings.fontFamily")}
@@ -146,18 +146,18 @@ export function SettingsModal() {
         </label>
         <label>
           {t("settings.scrollback")}
-          <input type="number" min={500} max={100000} step={500} value={s.scrollbackLines} onChange={(e) => set({ scrollbackLines: Number(e.target.value) || 5000 })} />
+          <NumberInput value={s.scrollbackLines} min={500} max={100000} fallback={5000} onCommit={(v) => set({ scrollbackLines: v })} />
         </label>
         <label>
           {t("settings.memAlert")}
-          <input type="number" min={100} value={s.memAlertMb} onChange={(e) => set({ memAlertMb: Number(e.target.value) || 1500 })} />
+          <NumberInput value={s.memAlertMb} min={10} max={1000000} fallback={1500} onCommit={(v) => set({ memAlertMb: v })} />
         </label>
         <label className="check">
           <input type="checkbox" checked={s.snap} onChange={(e) => set({ snap: e.target.checked })} /> {t("settings.snap")}
         </label>
         <label>
           {t("settings.grid")}
-          <input type="number" min={8} max={80} value={s.grid} onChange={(e) => set({ grid: Number(e.target.value) || 20 })} />
+          <NumberInput value={s.grid} min={8} max={80} fallback={20} onCommit={(v) => set({ grid: v })} />
         </label>
         <label className="check">
           <input type="checkbox" checked={s.notifications} onChange={(e) => set({ notifications: e.target.checked })} /> {t("settings.notifications")}
@@ -253,6 +253,49 @@ function PromptBody({ p }: { p: NonNullable<import("../store").Ui["prompt"]> }) 
 export function PromptModal() {
   const p = useStore((s) => s.ui.prompt);
   return p ? <PromptBody key={p.title + p.initial} p={p} /> : null;
+}
+
+/** Grava ao sair do campo, Enter ou desmontar (ex.: Escape/overlay): permite apagar e redigitar sem perder a edição. */
+export function NumberInput({ value, min, max, fallback, onCommit }: { value: number; min: number; max: number; fallback: number; onCommit: (v: number) => void }) {
+  const ref = useRef<HTMLInputElement>(null);
+  const committed = useRef(value);
+  const draft = useRef(String(value));
+  const latest = useRef({ min, max, fallback, onCommit });
+  latest.current = { min, max, fallback, onCommit };
+
+  useEffect(() => {
+    committed.current = value;
+    draft.current = String(value);
+    if (ref.current) ref.current.value = String(value);
+  }, [value]);
+
+  const commit = () => {
+    const { min: lo, max: hi, fallback: fb, onCommit: cb } = latest.current;
+    const v = Math.min(hi, Math.max(lo, Number(draft.current) || fb));
+    draft.current = String(v);
+    if (ref.current) ref.current.value = String(v);
+    if (v !== committed.current) {
+      committed.current = v;
+      cb(v);
+    }
+  };
+
+  useEffect(() => () => commit(), []);
+
+  return (
+    <input
+      ref={ref}
+      type="number"
+      min={min}
+      max={max}
+      defaultValue={value}
+      onChange={(e) => {
+        draft.current = e.currentTarget.value;
+      }}
+      onBlur={commit}
+      onKeyDown={(e) => e.key === "Enter" && commit()}
+    />
+  );
 }
 
 export function ConfirmModal() {

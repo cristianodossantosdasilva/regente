@@ -184,7 +184,7 @@ Engrenagem na barra superior:
 ## Dados, backup e importação
 - Tudo fica em `%APPDATA%\Regente` (veja a tabela em [INSTALL.md](INSTALL.md#onde-ficam-os-seus-dados)).
 - O workspace é salvo continuamente, com **backups rotativos** em `workspaces\<id>\backups\` e **recuperação** automática se o arquivo principal estiver corrompido.
-- **Exportar** gera um arquivo `.json` do workspace.
+- **Exportar** abre a janela "Salvar como", grava o workspace em um arquivo `.json` e mostra o caminho salvo.
 - **Importar** (aba Workspaces → escolher arquivo): o Regente trata o arquivo como **não confiável**. Ele pergunta a **pasta raiz nesta máquina**, remove coordenador, permissão de teclas, papéis e rotinas, e passa **todas as conexões a exigir confirmação**. Revise e religue o que quiser.
 
 ## Solução de problemas

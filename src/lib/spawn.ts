@@ -24,7 +24,8 @@ export function buildSpawnPlan(profile: AgentProfile, shell: string, resume: boo
     const head = /^[A-Za-z0-9_\-.]+$/.test(cmd) ? cmd : `& ${psQuote(cmd)}`;
     return { program: shell, args: ["-NoLogo", "-NoExit", "-Command", [head, ...rest.map(psQuote)].join(" ")] };
   }
-  return { program: shell, args: ["-c", parts.map((p) => `'${p.replace(/'/g, "'\\''")}'`).join(" ") + "; exec $SHELL"] };
+  // -l -i: carrega ~/.profile e ~/.bashrc, onde as CLIs entram no PATH (ex.: ~/.local/bin).
+  return { program: shell, args: ["-l", "-i", "-c", parts.map((p) => `'${p.replace(/'/g, "'\\''")}'`).join(" ") + '; exec "$SHELL" -i'] };
 }
 
 /** Quantas colunas/linhas cabem em (w x h) pixels de mundo, dado o tamanho da fonte base. */
