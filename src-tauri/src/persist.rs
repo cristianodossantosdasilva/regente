@@ -180,7 +180,11 @@ mod export_tests {
         export_json(&ok, r#"{"a":2}"#).unwrap(); // substitui o existente
         assert!(export_json(&ok, "quebrado").is_err());
         assert_eq!(std::fs::read_to_string(&ok).unwrap(), r#"{"a":2}"#);
-        assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 1, "sobrou temporário");
+        assert_eq!(
+            std::fs::read_dir(&dir).unwrap().count(),
+            1,
+            "sobrou temporário"
+        );
         assert!(export_json(&dir.join("x.cmd"), "{}").is_err());
         assert!(export_json(&dir.join("y.json"), "nao e json").is_err());
         assert!(export_json(std::path::Path::new("rel.json"), "{}").is_err());

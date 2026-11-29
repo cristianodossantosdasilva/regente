@@ -101,7 +101,7 @@ A interface agenda (`lib/routines.ts`, função pura `isDue`) e chama o comando 
 | Mensagem / nota / linha do pipe | 32 KiB / 256 KiB / 1 MiB | `broker.rs` |
 | Anel de saída por terminal | 1 MiB | `pty.rs` |
 | Backups de workspace | 10, 1 por minuto | `persist.rs` |
-| Log de auditoria em memória / arquivo | 2000 entradas / rotaciona em 5 MB | `orchestrator.rs`, `broker.rs` |
+| Log de auditoria em memória / arquivo | 2000 entradas / rotaciona em 5 MB, com 5 cópias | `orchestrator.rs`, `broker.rs` |
 | Pré-execução de rotina | 60 s, 8 KB de saída | `broker.rs` |
 
 ## Pontos específicos do Windows (o que precisa mudar para portar)

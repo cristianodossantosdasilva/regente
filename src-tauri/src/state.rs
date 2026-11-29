@@ -3,6 +3,7 @@ use crate::pty::PtyManager;
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Mutex;
+use std::time::{Duration, Instant};
 use sysinfo::System;
 use tokio::sync::oneshot;
 
@@ -12,6 +13,18 @@ pub struct Pending {
     pub to: String,
     pub depth: u8,
     pub wait: Option<oneshot::Sender<String>>,
+    pub created: Instant,
+}
+
+/// Depois disto uma pergunta sem resposta é descartada.
+pub const PENDING_TTL: Duration = Duration::from_secs(24 * 60 * 60);
+
+/// Remove pendências vencidas. Quem ainda está bloqueado esperando (`wait`) é preservado.
+pub fn purge_pending(pending: &mut HashMap<String, Pending>, now: Instant) {
+    pending.retain(|_, p| {
+        p.wait.as_ref().is_some_and(|w| !w.is_closed())
+            || now.saturating_duration_since(p.created) < PENDING_TTL
+    });
 }
 
 pub struct AppState {
@@ -35,7 +48,9 @@ pub fn default_endpoint() -> String {
     let pid = std::process::id();
     #[cfg(windows)]
     {
-        format!(r"\\.\pipe\regente-broker-{pid}")
+        // Sufixo aleatório: outro processo não consegue prever o nome e criar o pipe antes.
+        let nonce = uuid::Uuid::new_v4().simple().to_string();
+        format!(r"\\.\pipe\regente-broker-{pid}-{}", &nonce[..16])
     }
     #[cfg(unix)]
     {
@@ -88,5 +103,44 @@ impl AppState {
             cli_dir,
             sys: Mutex::new(System::new()),
         }
+    }
+}
+
+#[cfg(test)]
+mod pending_tests {
+    use super::*;
+
+    fn pending(created: Instant, wait: Option<oneshot::Sender<String>>) -> Pending {
+        Pending {
+            from: "a".into(),
+            to: "b".into(),
+            depth: 1,
+            wait,
+            created,
+        }
+    }
+
+    #[test]
+    fn expired_questions_are_dropped_unless_someone_is_still_waiting() {
+        let t0 = Instant::now();
+        let later = t0 + PENDING_TTL + Duration::from_secs(1);
+        let (tx, _rx) = oneshot::channel();
+        let (closed, rx) = oneshot::channel();
+        drop(rx);
+        let mut m = HashMap::new();
+        m.insert("velha".to_string(), pending(t0, None));
+        m.insert("desistiu".to_string(), pending(t0, Some(closed)));
+        m.insert("esperando".to_string(), pending(t0, Some(tx)));
+        m.insert("nova".to_string(), pending(later, None));
+        purge_pending(&mut m, later);
+        let mut left: Vec<_> = m.keys().map(String::as_str).collect();
+        left.sort_unstable();
+        assert_eq!(left, ["esperando", "nova"]);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn pipe_name_is_not_predictable() {
+        assert_ne!(default_endpoint(), default_endpoint());
     }
 }

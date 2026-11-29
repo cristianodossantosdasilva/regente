@@ -62,9 +62,9 @@ Estes pontos são conhecidos e estão documentados por honestidade; contribuiç�
 2. **`read` e as notas expõem texto.** Um agente conectado pode ler a saída do par e as notas conectadas, inclusive segredos que apareçam ali.
 3. **Mensagens entre agentes são texto não confiável.** O Regente impede injeção de escapes, mas não impede que um agente receba **instruções** hostis de outro e as obedeça. Use confirmação humana em conexões sensíveis.
 4. **Shell comum e `cmd.exe`.** O "vira comentário" depende de o shell tratar `#` como comentário (PowerShell e shells POSIX tratam; `cmd.exe` **não**). Os terminais de shell do app usam PowerShell por padrão, mas um perfil que rode `cmd.exe` deve ficar com `paste` desligado e ser tratado como não seguro para receber mensagens. *(Mitigação planejada: nunca injetar texto em shell.)*
-5. **Mensagens pendentes sem validade.** Uma pergunta sem resposta fica registrada até o app fechar. Não é um vazamento, mas é uma pequena retenção de memória.
-6. **Log de auditoria** rotaciona em 5 MB mantendo uma cópia; um agente barulhento pode empurrar entradas antigas para fora.
-7. **Nome do pipe previsível** (`regente-broker-<pid>`). O broker cria a primeira instância e rejeita remotos, e o token impede uso por quem não é um terminal do app.
+5. **Mensagens pendentes expiram em 24 horas.** Depois disso a resposta é recusada como mensagem desconhecida. A limpeza acontece quando chega uma nova mensagem ou resposta.
+6. **Log de auditoria** rotaciona em 5 MB mantendo cinco cópias; um agente barulhento ainda pode empurrar entradas antigas para fora.
+7. **Nome do pipe** no Windows leva um sufixo aleatório (`regente-broker-<pid>-<aleatório>`). Não é um segredo (aparece em `REGENTE_PIPE`); quem protege o acesso é o token.
 8. **Sem assinatura de código por autoridade certificadora** nas versões publicadas (veja [INSTALL.md](INSTALL.md)). Confira o SHA-256.
 
 ## Revisões

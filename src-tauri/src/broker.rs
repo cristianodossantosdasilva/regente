@@ -6,7 +6,7 @@
 use crate::ansi::{last_lines, strip_ansi};
 use crate::orchestrator::{is_unsafe_char, validate_work, Deny, LogEntry};
 use crate::pty::now_ms;
-use crate::state::{AppState, Pending};
+use crate::state::{purge_pending, AppState, Pending};
 use serde::Deserialize;
 use serde_json::{json, Value};
 use std::sync::{Arc, Mutex};
@@ -59,6 +59,22 @@ pub const MAX_MSG: usize = 32 * 1024;
 pub const MAX_NOTE: usize = 256 * 1024;
 pub const MAX_LINE: u64 = 1024 * 1024;
 
+const AUDIT_MAX_BYTES: u64 = 5 * 1024 * 1024;
+const AUDIT_COPIES: u32 = 5;
+
+/// Passou do teto: `.jsonl` vira `.1.jsonl`, `.1` vira `.2`... e a cópia mais antiga é descartada.
+fn rotate_audit(dir: &std::path::Path, max: u64, copies: u32) {
+    let file = dir.join("orchestration.jsonl");
+    if !std::fs::metadata(&file).is_ok_and(|m| m.len() > max) {
+        return;
+    }
+    let copy = |n: u32| dir.join(format!("orchestration.{n}.jsonl"));
+    for n in (1..copies).rev() {
+        let _ = std::fs::rename(copy(n), copy(n + 1));
+    }
+    let _ = std::fs::rename(&file, copy(1));
+}
+
 /// Log de auditoria append-only (JSONL) em `<dados>/logs/orchestration.jsonl`; rotaciona em 5 MB.
 fn audit(data_dir: &std::path::Path, entry: &LogEntry) {
     use std::io::Write;
@@ -66,13 +82,8 @@ fn audit(data_dir: &std::path::Path, entry: &LogEntry) {
     if std::fs::create_dir_all(&dir).is_err() {
         return;
     }
+    rotate_audit(&dir, AUDIT_MAX_BYTES, AUDIT_COPIES);
     let file = dir.join("orchestration.jsonl");
-    if std::fs::metadata(&file)
-        .map(|m| m.len() > 5 * 1024 * 1024)
-        .unwrap_or(false)
-    {
-        let _ = std::fs::rename(&file, dir.join("orchestration.1.jsonl"));
-    }
     if let Ok(mut f) = std::fs::OpenOptions::new()
         .create(true)
         .append(true)
@@ -306,15 +317,21 @@ impl Ctx {
         // 3) registro, injeção e profundidade
         let msg_id = self.log(kind, from, &to, depth, &body);
         let (tx, rx) = oneshot::channel();
-        self.state.pending.lock().unwrap().insert(
-            msg_id.clone(),
-            Pending {
-                from: from.into(),
-                to: to.clone(),
-                depth,
-                wait: if wait { Some(tx) } else { None },
-            },
-        );
+        {
+            let mut pending = self.state.pending.lock().unwrap();
+            let now = Instant::now();
+            purge_pending(&mut pending, now);
+            pending.insert(
+                msg_id.clone(),
+                Pending {
+                    from: from.into(),
+                    to: to.clone(),
+                    depth,
+                    wait: if wait { Some(tx) } else { None },
+                    created: now,
+                },
+            );
+        }
         let text = if kind == "ask" {
             format!("[Regente] {from_name} pergunta (id {msg_id}): {body}\n(Responda com: regente reply {msg_id} \"<resposta>\" — ou use a ferramenta regente_reply)")
         } else {
@@ -359,6 +376,7 @@ impl Ctx {
         }
         let pend = {
             let mut p = self.state.pending.lock().unwrap();
+            purge_pending(&mut p, Instant::now());
             match p.get(&id) {
                 Some(x) if x.to == from => p.remove(&id),
                 Some(_) => return Err("você não é o destinatário dessa mensagem".into()),
@@ -914,9 +932,13 @@ pub async fn serve(ctx: Ctx) {
         // Em /tmp o nome é previsível: recusa diretório de outro usuário (o pai pode ser nosso ou do sistema).
         use std::os::unix::fs::MetadataExt;
         let me = unsafe { libc::getuid() };
-        let mine = |p: &std::path::Path| std::fs::symlink_metadata(p).is_ok_and(|m| m.is_dir() && m.uid() == me);
+        let mine = |p: &std::path::Path| {
+            std::fs::symlink_metadata(p).is_ok_and(|m| m.is_dir() && m.uid() == me)
+        };
         if !mine(dir)
-            || !dir.parent().is_some_and(|p| std::fs::metadata(p).is_ok_and(|m| m.uid() == me || m.uid() == 0))
+            || !dir
+                .parent()
+                .is_some_and(|p| std::fs::metadata(p).is_ok_and(|m| m.uid() == me || m.uid() == 0))
             || std::fs::set_permissions(dir, std::fs::Permissions::from_mode(0o700)).is_err()
         {
             eprintln!(
@@ -1135,6 +1157,19 @@ pub fn edit_once(text: &str, old: &str, new: &str) -> Result<String, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn audit_rotation_keeps_a_limited_number_of_copies() {
+        let d = tempfile::tempdir().unwrap();
+        for i in 0..5 {
+            std::fs::write(d.path().join("orchestration.jsonl"), format!("lote-{i}")).unwrap();
+            rotate_audit(d.path(), 1, 3);
+        }
+        let read = |n| std::fs::read_to_string(d.path().join(format!("orchestration.{n}.jsonl")));
+        assert_eq!(read(1).unwrap(), "lote-4");
+        assert_eq!(read(3).unwrap(), "lote-2");
+        assert!(read(4).is_err());
+    }
 
     #[test]
     fn sanitize_strips_escape_sequences() {

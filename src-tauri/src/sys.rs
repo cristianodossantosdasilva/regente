@@ -111,6 +111,25 @@ pub fn is_plain_relative(rel: &std::path::Path) -> bool {
             .all(|c| matches!(c, std::path::Component::Normal(_)))
 }
 
+/// Destino de um arquivo de contexto em `<root>/.regente/<rel>`. Recusa se algum trecho abaixo de
+/// `root` já for link simbólico ou junção, que levaria a escrita para fora do workspace.
+pub fn context_target(
+    root: &std::path::Path,
+    rel: &std::path::Path,
+) -> Result<std::path::PathBuf, String> {
+    if !is_plain_relative(rel) {
+        return Err("caminho inválido".into());
+    }
+    let mut target = root.to_path_buf();
+    for part in std::path::Path::new(".regente").join(rel).components() {
+        target.push(part);
+        if std::fs::symlink_metadata(&target).is_ok_and(|m| m.file_type().is_symlink()) {
+            return Err("caminho inválido: há um link no destino".into());
+        }
+    }
+    Ok(target)
+}
+
 pub fn git(cwd: &str, args: &[&str]) -> Result<String, String> {
     let o = hidden(&mut Command::new("git"))
         .arg("-C")
@@ -172,6 +191,28 @@ mod tests {
         );
         assert_eq!(windows_to_wsl_path("/home/x"), None);
         assert_eq!(windows_to_wsl_path("C:"), None);
+    }
+
+    #[test]
+    fn context_target_refuses_links_that_leave_the_workspace() {
+        use std::path::Path;
+        let root = tempfile::tempdir().unwrap();
+        let outside = tempfile::tempdir().unwrap();
+        let rel = Path::new("notes/a.md");
+        assert!(context_target(root.path(), rel).is_ok());
+        let link = root.path().join(".regente");
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(outside.path(), &link).unwrap();
+        #[cfg(windows)]
+        assert!(Command::new("cmd")
+            .args(["/C", "mklink", "/J"])
+            .arg(&link)
+            .arg(outside.path())
+            .output()
+            .unwrap()
+            .status
+            .success());
+        assert!(context_target(root.path(), rel).is_err());
     }
 
     #[test]

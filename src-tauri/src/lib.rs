@@ -447,16 +447,12 @@ fn fs_read_base64(path: String) -> Result<String, String> {
 /// Grava somente dentro de `<root>/.regente/` (contexto versionável do workspace).
 #[tauri::command]
 fn fs_write_context(root: String, rel: String, text: String) -> Result<(), String> {
-    let rel_p = Path::new(&rel);
-    if !sys::is_plain_relative(rel_p) {
-        return Err("caminho inválido".into());
-    }
     let root = sys::resolve_path(&root);
     let root_p = Path::new(&root);
     if !root_p.is_dir() {
         return Err("diretório raiz inexistente".into());
     }
-    let target = root_p.join(".regente").join(rel_p);
+    let target = sys::context_target(root_p, Path::new(&rel))?;
     if let Some(dir) = target.parent() {
         std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
     }
