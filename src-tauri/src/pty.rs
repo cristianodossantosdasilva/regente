@@ -84,6 +84,30 @@ pub struct Session {
     removed: AtomicBool,
     /// Quando falso (terminal dormente), a saída só vai para o buffer, sem eventos para a UI.
     streaming: AtomicBool,
+    /// O terminal roda o `cmd.exe`, que não trata `#` como comentário.
+    cmd_shell: bool,
+}
+
+/// O programa (ou o comando passado ao PowerShell com `-Command`) é o `cmd.exe`?
+/// Não alcança um `cmd` digitado depois, à mão, dentro de outro shell.
+pub fn is_cmd_shell(program: &str, args: &[String]) -> bool {
+    fn is_cmd(s: &str) -> bool {
+        let name = s.rsplit(['/', '\\']).next().unwrap_or(s);
+        name.eq_ignore_ascii_case("cmd") || name.eq_ignore_ascii_case("cmd.exe")
+    }
+    if is_cmd(program) {
+        return true;
+    }
+    let Some(i) = args.iter().position(|a| a.eq_ignore_ascii_case("-command")) else {
+        return false;
+    };
+    let line = args[i + 1..].join(" ");
+    let line = line.trim_start().trim_start_matches('&').trim_start();
+    let head = match line.strip_prefix('\'') {
+        Some(quoted) => quoted.split('\'').next(),
+        None => line.split_whitespace().next(),
+    };
+    head.is_some_and(is_cmd)
 }
 
 pub fn now_ms() -> u64 {
@@ -188,6 +212,7 @@ impl PtyManager {
             exit: Mutex::new(None),
             removed: AtomicBool::new(false),
             streaming: AtomicBool::new(true),
+            cmd_shell: is_cmd_shell(&spec.program, &spec.args),
         });
         self.sessions
             .lock()
@@ -245,6 +270,10 @@ impl PtyManager {
 
     pub fn get(&self, id: &str) -> Option<Arc<Session>> {
         self.sessions.lock().unwrap().get(id).cloned()
+    }
+
+    pub fn runs_cmd(&self, id: &str) -> bool {
+        self.get(id).is_some_and(|s| s.cmd_shell)
     }
 
     pub fn write(&self, id: &str, data: &[u8]) -> Result<(), String> {
@@ -464,5 +493,25 @@ mod tests {
         assert!(acc.matches("eco-teste").count() >= 2, "saída: {acc:?}");
         m.kill("t2");
         assert!(m.get("t2").is_none());
+    }
+}
+
+#[cfg(test)]
+mod cmd_shell_tests {
+    use super::is_cmd_shell;
+
+    #[test]
+    fn detects_cmd_directly_or_wrapped_by_powershell() {
+        let ps = |c: &str| vec!["-NoLogo".to_string(), "-Command".into(), c.into()];
+        assert!(is_cmd_shell("cmd.exe", &[]));
+        assert!(is_cmd_shell(r"C:\Windows\System32\CMD.EXE", &[]));
+        assert!(is_cmd_shell("pwsh.exe", &ps("cmd")));
+        assert!(is_cmd_shell(
+            "pwsh.exe",
+            &ps(r"& 'C:\Windows\System32\cmd.exe' '/k'")
+        ));
+        assert!(!is_cmd_shell("pwsh.exe", &ps("claude")));
+        assert!(!is_cmd_shell("pwsh.exe", &ps("cmdline-tool")));
+        assert!(!is_cmd_shell("/bin/bash", &["-c".into(), "cmd".into()]));
     }
 }

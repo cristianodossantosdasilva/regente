@@ -1,0 +1,10 @@
+{
+  "bundle": {
+    "macOS": {
+      "files": {
+        "MacOS/regente": "../target/release/regente",
+        "MacOS/regente-mcp": "../target/release/regente-mcp"
+      }
+    }
+  }
+}

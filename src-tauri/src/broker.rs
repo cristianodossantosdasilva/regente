@@ -214,6 +214,10 @@ impl Ctx {
             .get(to)
             .map(|t| t.paste)
             .unwrap_or(false);
+        // No cmd.exe o texto seria executado como comando, com ou sem "paste".
+        if self.state.pty.runs_cmd(to) {
+            return Err("o destino é um terminal cmd.exe, que executaria a mensagem como comando; use PowerShell".into());
+        }
         let clean = sanitize(text);
         if paste {
             self.state

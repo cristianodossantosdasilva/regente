@@ -51,8 +51,17 @@ fn spawn_cmd(state: &AppState, id: &str) {
         .spawn(
             SpawnSpec {
                 id: id.into(),
-                program: (if cfg!(windows) { "cmd.exe" } else { "sh" }).into(),
-                args: vec![],
+                program: (if cfg!(windows) {
+                    "powershell.exe"
+                } else {
+                    "sh"
+                })
+                .into(),
+                args: if cfg!(windows) {
+                    vec!["-NoLogo".into(), "-NoProfile".into()]
+                } else {
+                    vec![]
+                },
                 cwd: None,
                 env: HashMap::new(),
                 cols: 120,

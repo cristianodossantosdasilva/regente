@@ -1,0 +1,18 @@
+{
+  "bundle": {
+    "linux": {
+      "deb": {
+        "files": {
+          "/usr/bin/regente": "../target/release/regente",
+          "/usr/bin/regente-mcp": "../target/release/regente-mcp"
+        }
+      },
+      "appimage": {
+        "files": {
+          "/usr/bin/regente": "../target/release/regente",
+          "/usr/bin/regente-mcp": "../target/release/regente-mcp"
+        }
+      }
+    }
+  }
+}
