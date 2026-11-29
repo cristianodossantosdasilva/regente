@@ -16,6 +16,10 @@ const PATHS = {
   play: "M7 5l12 7-12 7z",
   trash: "M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6",
   crown: "M3 18h18M3 18L2 7l6 4 4-7 4 7 6-4-1 11",
+  bell: "M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0",
+  branch: "M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6M18 9a9 9 0 0 1-9 9",
+  resume: "M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5",
+  refresh: "M21 12a9 9 0 0 0-15.5-6.3L3 8M3 3v5h5M3 12a9 9 0 0 0 15.5 6.3L21 16M21 21v-5h-5",
 } as const;
 
 export type IconName = keyof typeof PATHS;

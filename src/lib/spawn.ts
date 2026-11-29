@@ -25,7 +25,11 @@ export function buildSpawnPlan(profile: AgentProfile, shell: string, resume: boo
     return { program: shell, args: ["-NoLogo", "-NoExit", "-Command", [head, ...rest.map(psQuote)].join(" ")] };
   }
   // -l -i: carrega ~/.profile e ~/.bashrc, onde as CLIs entram no PATH (ex.: ~/.local/bin).
-  return { program: shell, args: ["-l", "-i", "-c", parts.map((p) => `'${p.replace(/'/g, "'\\''")}'`).join(" ") + '; exec "$SHELL" -i'] };
+  const shQuote = (p: string) => `'${p.replace(/'/g, "'\\''")}'`;
+  const fallbackShell = shell.replace(/(["$\\`])/g, "\\$1");
+  // fish não entende ${VAR:-x}; nele fica o $SHELL simples.
+  const next = /(^|\/)fish$/.test(shell) ? '"$SHELL"' : `"\${SHELL:-${fallbackShell}}"`;
+  return { program: shell, args: ["-l", "-i", "-c", `${parts.map(shQuote).join(" ")}; exec ${next} -i`] };
 }
 
 /** Quantas colunas/linhas cabem em (w x h) pixels de mundo, dado o tamanho da fonte base. */

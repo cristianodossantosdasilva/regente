@@ -1,5 +1,5 @@
 import { Icon } from "./Icon";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createAndOpenWorkspace, deleteWorkspace, exportWorkspace, focusNode, importWorkspaceFile, openWorkspace, pickDirectory, setPaused } from "../actions";
 import { t } from "../lib/i18n";
 import { toast, setUi, useStore } from "../store";
@@ -31,7 +31,13 @@ function Agents() {
               <div className="row-title">{n.title}</div>
               <div className="muted small">
                 <span className={`st-${st}`}>{t(`agent.state.${st}`)}</span>
-                {g && ` · ⎇ ${g.branch}${g.dirty ? "*" : ""}`}
+                {g && (
+                  <>
+                    {" · "}
+                    <Icon name="branch" size={12} /> {g.branch}
+                    {g.dirty ? "*" : ""}
+                  </>
+                )}
               </div>
             </div>
             {stat && (
@@ -87,6 +93,19 @@ function Workspaces() {
   const [name, setName] = useState("");
   const [root, setRoot] = useState("");
   const file = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (!deleting) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setDeleting(null);
+    const onDown = (e: PointerEvent) => {
+      if (!(e.target as HTMLElement | null)?.closest?.("[data-ws-del]")) setDeleting(null);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onDown);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onDown);
+    };
+  }, [deleting]);
   return (
     <div className="list">
       <div className="form">
@@ -107,11 +126,11 @@ function Workspaces() {
             <div className="row-title">{w.name}</div>
             <div className="muted small">{w.root || "—"}</div>
           </div>
-          <button className="icon" title={t("ws.delete")} onClick={() => setDeleting(deleting === w.id ? null : w.id)}>
+          <button className="icon" data-ws-del title={t("ws.delete")} onClick={() => setDeleting(deleting === w.id ? null : w.id)}>
             <Icon name="trash" size={14} />
           </button>
           {deleting === w.id && (
-            <button className="danger" onClick={() => void deleteWorkspace(w.id).then(() => setDeleting(null))}>
+            <button className="danger" data-ws-del onClick={() => void deleteWorkspace(w.id).then(() => setDeleting(null))}>
               {t("ws.delete")}?
             </button>
           )}

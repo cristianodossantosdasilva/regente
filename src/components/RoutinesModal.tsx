@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Icon } from "./Icon";
 import { addRoutine, fireRoutine, removeRoutine, updateRoutine } from "../actions";
 import { t } from "../lib/i18n";
 import { nextRun } from "../lib/routines";
@@ -66,8 +67,8 @@ export function RoutinesModal() {
               </label>
               <div className="routine-info">
                 <b>{r.title}</b> → {target}
-                {r.reminder ? " 🔔" : ""}
-                {r.preRun ? " ⚙" : ""}
+                {r.reminder && <> <Icon name="bell" size={12} /></>}
+                {r.preRun && <> <Icon name="gear" size={12} /></>}
                 <div className="muted">
                   {schedule(r)} · {t("routine.next")}: {fmt(nextRun(r, new Date()))} · {r.runs} {t("routine.runs")}
                   {r.maxRuns ? `/${r.maxRuns}` : ""}

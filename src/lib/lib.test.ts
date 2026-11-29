@@ -79,9 +79,13 @@ describe("spawn", () => {
     const p = buildSpawnPlan({ ...claude, command: "C:\\Program Files\\x\\a.exe" }, "pwsh.exe", false);
     expect(p.args.at(-1)).toBe("& 'C:\\Program Files\\x\\a.exe'");
   });
-  it("no Linux o agente roda em shell de login interativo", () => {
+  it("no Linux o agente roda em shell de login interativo com fallback para o shell configurado", () => {
     const p = buildSpawnPlan(claude, "/bin/bash", false);
-    expect(p.args).toEqual(["-l", "-i", "-c", `'claude'; exec "$SHELL" -i`]);
+    expect(p.args).toEqual(["-l", "-i", "-c", `'claude'; exec "\${SHELL:-/bin/bash}" -i`]);
+    const z = buildSpawnPlan(claude, "/bin/zsh", false);
+    expect(z.args[3]).toContain('exec "${SHELL:-/bin/zsh}" -i');
+    const f = buildSpawnPlan(claude, "/usr/bin/fish", false);
+    expect(f.args[3]).toBe(`'claude'; exec "$SHELL" -i`);
   });
   it("grade do terminal", () => {
     const g = gridFor(600, 400, 13);

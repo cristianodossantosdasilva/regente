@@ -106,6 +106,7 @@ function XtermBody({ node, zoom, live }: { node: TNode; zoom: number; live: bool
     };
     term.attachCustomKeyEventHandler((e) => {
       if (e.type !== "keydown") return true;
+      if (e.altKey || e.getModifierState?.("AltGraph")) return true;
       const ctrl = e.ctrlKey || e.metaKey;
       const key = e.key.toLowerCase();
       if (ctrl && key === "c" && term.hasSelection()) {
@@ -221,7 +222,7 @@ function TerminalViewInner({
     <>
       {git && (
         <span className="chip" title="git">
-          ⎇ {git.branch}
+          <Icon name="branch" size={11} /> {git.branch}
           {git.dirty ? "*" : ""}
         </span>
       )}
@@ -243,13 +244,13 @@ function TerminalViewInner({
         </span>
       )}
       <button className={`icon ${node.resume ? "on" : ""}`} title={t("node.resume")} onClick={() => updateNode(node.id, { resume: !node.resume })}>
-        ↺
+        <Icon name="resume" size={13} />
       </button>
       <button className="icon" title={t("node.worktree")} onClick={() => void createWorktreeFor(node.id)}>
-        ⎇
+        <Icon name="branch" size={13} />
       </button>
       <button className="icon" title={t("node.restart")} onClick={() => setState((s) => ({ restartTick: { ...s.restartTick, [node.id]: (s.restartTick[node.id] ?? 0) + 1 } }))}>
-        ⟳
+        <Icon name="refresh" size={13} />
       </button>
     </>
   );

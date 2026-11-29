@@ -133,7 +133,7 @@ Texto longo: use `-` para ler do stdin (`type msg.txt | regente send kiro -`).
 Referência técnica completa: [BROKER_PROTOCOL.md](BROKER_PROTOCOL.md).
 
 ## Coordenador
-Um terminal pode ser promovido a **coordenador** (paleta → *Alternar coordenador (terminal selecionado)*; aparece 👑 no cabeçalho). Ele pode, pelo CLI/MCP:
+Um terminal pode ser promovido a **coordenador** (paleta → *Alternar coordenador (terminal selecionado)*; aparece o ícone de coroa no cabeçalho). Ele pode, pelo CLI/MCP:
 - `regente recruit <perfil> [--name N] [--cwd pasta]`: cria um agente novo, já conectado a ele (bidirecional).
 - `regente connect <a> <b> [--one-way]`: conecta dois agentes que ele gerencia.
 - `regente dismiss <nome>`: encerra um agente que ele recrutou.
