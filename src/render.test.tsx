@@ -36,6 +36,26 @@ describe("renderização da UI", () => {
     expect(html).toContain("minimap");
   });
 
+  it("desenha as marcas da conexão em SVG, sem emoji, e esconde teclas quando há confirmação", async () => {
+    const { App } = await import("./App");
+    const { setState } = await import("./store");
+    const { createWorkspace } = await import("./lib/workspace");
+    const ws = createWorkspace("Teste", "D:/x");
+    ws.nodes = ["t1", "t2"].map((id, i) => ({ id, kind: "terminal", x: i * 700, y: 0, w: 600, h: 380, z: i, title: id, profileId: "claude", cwd: "D:/x", resume: false }));
+    const edge = { id: "e1", from: "t1", to: "t2", bidirectional: true, allowKeys: true };
+
+    ws.edges = [{ ...edge, confirm: false }];
+    setState({ ws });
+    let html = renderToString(<App />);
+    expect(html).toContain("edge-flag keyboard");
+    expect(html).not.toMatch(/⌨|🔒/);
+
+    setState({ ws: { ...ws, edges: [{ ...edge, confirm: true }] } });
+    html = renderToString(<App />);
+    expect(html).toContain("edge-flag lock");
+    expect(html).not.toContain("edge-flag keyboard");
+  });
+
   it("mostra a tela de boas-vindas sem workspace", async () => {
     const { App } = await import("./App");
     const { setState } = await import("./store");

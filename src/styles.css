@@ -172,6 +172,8 @@ kbd { font-size: 11px; color: var(--muted); border: 1px solid var(--border); bor
 
 .edge-label rect { fill: var(--panel); stroke: currentColor; stroke-width: 1.5; }
 .edge-label text { fill: currentColor; font-size: 12px; }
+.edge-label .edge-flag { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.edge-pop label:has(input:disabled) { opacity: 0.5; }
 .edge-label { pointer-events: none; }
 
 .work-working { color: var(--accent); } .work-blocked { color: var(--danger); } .work-review { color: var(--warn); } .work-done { color: var(--ok); }

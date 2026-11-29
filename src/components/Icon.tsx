@@ -1,5 +1,5 @@
 /** Ícones em SVG: não dependem de fontes de símbolos/emoji (no Linux/WSL elas costumam faltar). */
-const PATHS = {
+export const PATHS = {
   menu: "M4 6h16M4 12h16M4 18h16",
   terminal: "M4 17l6-5-6-5M12 19h8",
   note: "M5 3h14v18H5zM8 8h8M8 12h8M8 16h5",
@@ -20,6 +20,8 @@ const PATHS = {
   branch: "M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6M18 9a9 9 0 0 1-9 9",
   resume: "M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5",
   refresh: "M21 12a9 9 0 0 0-15.5-6.3L3 8M3 3v5h5M3 12a9 9 0 0 0 15.5 6.3L21 16M21 21v-5h-5",
+  lock: "M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4",
+  keyboard: "M2 6h20v12H2zM6 10h1M11 10h1M16 10h1M8 14h8",
 } as const;
 
 export type IconName = keyof typeof PATHS;

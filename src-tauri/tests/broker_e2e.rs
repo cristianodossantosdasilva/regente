@@ -440,6 +440,88 @@ fn send_ask_reply_read_notes_and_rules() {
     h.cleanup();
 }
 
+/// Terminal como o app abre um agente: shell que roda um comando e continua aberto depois.
+fn spawn_agent(state: &AppState, id: &str) {
+    let (program, args): (&str, &[&str]) = if cfg!(windows) {
+        (
+            "powershell.exe",
+            &[
+                "-NoLogo",
+                "-NoProfile",
+                "-NoExit",
+                "-Command",
+                "ping -n 5 127.0.0.1",
+            ],
+        )
+    } else {
+        ("sh", &["-c", "sleep 4; exec sh -i"])
+    };
+    let out: OutputSink = Arc::new(|_, _, _| {});
+    let ex: ExitSink = Arc::new(|_, _| {});
+    state
+        .pty
+        .spawn(
+            SpawnSpec {
+                id: id.into(),
+                program: program.into(),
+                args: args.iter().map(|a| a.to_string()).collect(),
+                cwd: None,
+                env: HashMap::new(),
+                cols: 120,
+                rows: 30,
+                scrollback_bytes: None,
+            },
+            out,
+            ex,
+        )
+        .unwrap();
+}
+
+#[test]
+fn nothing_is_typed_into_the_shell_after_the_agent_exits() {
+    let h = setup("gone", vec![edge("e1", "a", "b", false, false)]);
+    h.state.pty.kill("b");
+    spawn_agent(&h.state, "b");
+    h.state
+        .orch
+        .lock()
+        .unwrap()
+        .terms
+        .get_mut("b")
+        .unwrap()
+        .paste = true;
+    let a = h.env("a");
+
+    // espera o agente de mentira subir e depois terminar
+    let wait = |gone: bool| {
+        let deadline = Instant::now() + Duration::from_secs(20);
+        while h.state.pty.command_exited("b") != gone {
+            assert!(Instant::now() < deadline, "agente não chegou a gone={gone}");
+            std::thread::sleep(Duration::from_millis(100));
+        }
+    };
+    wait(false);
+    call(
+        &a,
+        "send",
+        json!({"to": "kiro", "body": "chegou com agente"}),
+    )
+    .unwrap();
+    wait(true);
+
+    let e = call(
+        &a,
+        "send",
+        json!({"to": "kiro", "body": "nao-pode-digitar"}),
+    )
+    .unwrap_err();
+    assert!(e.contains("não está mais em execução"), "erro: {e}");
+    std::thread::sleep(Duration::from_millis(500));
+    let tail = h.state.pty.tail("b", 64 * 1024).unwrap_or_default();
+    assert!(!tail.contains("nao-pode-digitar"), "saída de B: {tail:?}");
+    h.cleanup();
+}
+
 #[test]
 fn anti_loop_stops_ping_pong_between_agents() {
     let h = setup("loop", vec![edge("e1", "a", "b", true, false)]);

@@ -1,3 +1,4 @@
+import { PATHS } from "./Icon";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { addEdge, fitAll, mutateWs, removeEdge, removeNode, setViewport, updateEdge } from "../actions";
 import { borderPoint, center, contains, zoomAt } from "../lib/geometry";
@@ -187,15 +188,21 @@ export function Canvas() {
     const y2 = pb.y * vp.zoom + vp.y;
     const sel = selEdge === e.id;
     const active = recent.has(`${e.from}>${e.to}`);
+    // Em SVG (e não emoji) porque no Linux/WSL as fontes de símbolos costumam faltar.
+    const flags = [e.confirm ? ("lock" as const) : null, e.allowKeys && !e.confirm ? ("keyboard" as const) : null].filter((f) => f !== null);
+    const width = 32 + flags.length * 16;
     return (
       <g key={e.id} className={`edge ${sel ? "sel" : ""} ${active ? "active" : ""} ${e.confirm ? "confirm" : ""}`}>
         <line x1={x1} y1={y1} x2={x2} y2={y2} markerEnd="url(#arrow)" markerStart={e.bidirectional ? "url(#arrow-start)" : undefined} />
         <line className="hit" x1={x1} y1={y1} x2={x2} y2={y2} onPointerDown={(ev) => { ev.stopPropagation(); setState({ selEdge: e.id, selection: null }); }} />
         <g className="edge-label" transform={`translate(${(x1 + x2) / 2}, ${(y1 + y2) / 2})`}>
-          <rect x={-16} y={-10} width={32} height={20} rx={10} />
-          <text textAnchor="middle" dominantBaseline="central">
-            {(e.bidirectional ? "↔" : "→") + (e.confirm ? "🔒" : "") + (e.allowKeys ? "⌨" : "")}
+          <rect x={-width / 2} y={-10} width={width} height={20} rx={10} />
+          <text x={-width / 2 + 16} textAnchor="middle" dominantBaseline="central">
+            {e.bidirectional ? "↔" : "→"}
           </text>
+          {flags.map((name, i) => (
+            <path key={name} className={`edge-flag ${name}`} d={PATHS[name]} transform={`translate(${-width / 2 + 28 + i * 16}, -6) scale(0.5)`} />
+          ))}
           <title>{`${nodeById.get(e.from)?.title} ${e.bidirectional ? "↔" : "→"} ${nodeById.get(e.to)?.title}${e.confirm ? " (exige confirmação)" : ""}`}</title>
         </g>
       </g>
@@ -218,8 +225,8 @@ export function Canvas() {
           <label>
             <input type="checkbox" checked={sel.confirm} onChange={(e) => updateEdge(sel.id, { confirm: e.target.checked })} /> {t("edge.confirm")}
           </label>
-          <label title={t("edge.keysHint")}>
-            <input type="checkbox" checked={!!sel.allowKeys} onChange={(e) => updateEdge(sel.id, { allowKeys: e.target.checked })} /> {t("edge.keys")}
+          <label title={t(sel.confirm ? "edge.keysBlocked" : "edge.keysHint")}>
+            <input type="checkbox" checked={!!sel.allowKeys && !sel.confirm} disabled={sel.confirm} onChange={(e) => updateEdge(sel.id, { allowKeys: e.target.checked })} /> {t("edge.keys")}
           </label>
           <button onClick={() => removeEdge(sel.id)}>{t("edge.delete")}</button>
         </div>

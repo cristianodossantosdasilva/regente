@@ -12,7 +12,7 @@ const fmt = (ms: number | null | undefined) => (ms ? new Date(ms).toLocaleString
 function schedule(r: Routine): string {
   switch (r.kind) {
     case "every":
-      return `${t("routine.kind.every").replace("N", String(r.everyMin ?? 60))}`;
+      return `${t("routine.everyN", { n: r.everyMin ?? 60 })}`;
     case "daily":
       return `${t("routine.kind.daily")} ${r.time}`;
     case "weekly":

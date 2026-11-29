@@ -1,7 +1,7 @@
 //! Utilidades de sistema: uso de CPU/RAM por árvore de processos, git, busca no PATH, base64.
 use std::collections::HashMap;
 use std::process::Command;
-use sysinfo::{Pid, ProcessesToUpdate, System};
+use sysinfo::{Pid, ProcessStatus, ProcessesToUpdate, System};
 
 #[cfg(windows)]
 fn hidden(cmd: &mut Command) -> &mut Command {
@@ -20,7 +20,11 @@ pub fn tree_usage(sys: &mut System, roots: &[(String, u32)]) -> HashMap<String, 
         .map(|n| n.get())
         .unwrap_or(1) as f32;
     let mut children: HashMap<Pid, Vec<Pid>> = HashMap::new();
+    // No Linux o sysinfo lista cada thread como um "processo" que repete a RAM do dono: ignore-as.
     for (pid, p) in sys.processes() {
+        if p.thread_kind().is_some() {
+            continue;
+        }
         if let Some(parent) = p.parent() {
             children.entry(parent).or_default().push(*pid);
         }
@@ -46,6 +50,16 @@ pub fn tree_usage(sys: &mut System, roots: &[(String, u32)]) -> HashMap<String, 
         out.insert(id.clone(), (cpu / cores, mem));
     }
     out
+}
+
+/// Há algum processo filho vivo (nem thread, nem zumbi) de `pid`?
+pub fn has_live_child(pid: u32) -> bool {
+    let mut sys = System::new();
+    sys.refresh_processes(ProcessesToUpdate::All, true);
+    let parent = Some(Pid::from_u32(pid));
+    sys.processes().values().any(|p| {
+        p.thread_kind().is_none() && p.status() != ProcessStatus::Zombie && p.parent() == parent
+    })
 }
 
 pub fn which(name: &str) -> Option<String> {
@@ -243,5 +257,35 @@ mod tests {
         let me = std::process::id();
         let u = tree_usage(&mut s, &[("self".into(), me)]);
         assert!(u["self"].1 > 0);
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn tree_usage_does_not_count_threads_as_processes() {
+        use std::sync::{Arc, Barrier};
+        const THREADS: usize = 8;
+        let barrier = Arc::new(Barrier::new(THREADS + 1));
+        let handles: Vec<_> = (0..THREADS)
+            .map(|_| {
+                let b = barrier.clone();
+                std::thread::spawn(move || {
+                    b.wait();
+                    b.wait();
+                })
+            })
+            .collect();
+        barrier.wait(); // todas as threads estão vivas
+
+        let mut s = System::new();
+        let me = std::process::id();
+        let total = tree_usage(&mut s, &[("self".into(), me)])["self"].1;
+        let own = s.process(Pid::from_u32(me)).unwrap().memory();
+
+        barrier.wait();
+        for h in handles {
+            h.join().unwrap();
+        }
+        // Os testes rodam em série e não deixam filhos grandes; contando threads daria ~9x.
+        assert!(total < own * 2, "total={total} processo={own}");
     }
 }

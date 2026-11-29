@@ -203,6 +203,14 @@ impl Ctx {
             .unwrap_or_else(|| id.to_string())
     }
 
+    /// Terminal de agente sem o agente é um shell comum: digitar nele executaria o texto.
+    fn ensure_agent_running(&self, to: &str) -> Result<(), String> {
+        if self.state.pty.command_exited(to) {
+            return Err("o agente do destino não está mais em execução; nada foi digitado no shell. Reinicie o terminal de destino".into());
+        }
+        Ok(())
+    }
+
     /// Injeta texto no PTY de destino (somente o broker faz isso).
     async fn inject(&self, to: &str, text: &str) -> Result<(), String> {
         let paste = self
@@ -217,6 +225,9 @@ impl Ctx {
         // No cmd.exe o texto seria executado como comando, com ou sem "paste".
         if self.state.pty.runs_cmd(to) {
             return Err("o destino é um terminal cmd.exe, que executaria a mensagem como comando; use PowerShell".into());
+        }
+        if paste {
+            self.ensure_agent_running(to)?;
         }
         let clean = sanitize(text);
         if paste {
@@ -551,6 +562,17 @@ impl Ctx {
                         raw.chars().take(200).collect::<String>()
                     ),
                 );
+                let agent = self
+                    .state
+                    .orch
+                    .lock()
+                    .unwrap()
+                    .terms
+                    .get(&to)
+                    .is_some_and(|t| t.paste);
+                if agent {
+                    self.ensure_agent_running(&to)?;
+                }
                 self.state.pty.write(&to, &bytes)?;
                 tokio::time::sleep(Duration::from_millis(450)).await;
                 let raw_out = self.state.pty.tail(&to, 64 * 1024).unwrap_or_default();

@@ -1,6 +1,9 @@
 # Changelog
 
 ## Não lançado
+- **Correção (segurança)**: se o agente de um terminal já encerrou, mensagens e `keys` são recusados em vez de digitados no shell.
+- **Correção (Linux)**: a RAM/CPU por terminal contava cada thread como um processo.
+- **Interface**: marcas das conexões em SVG; "Permitir teclas" desabilitado quando a conexão exige confirmação; textos de rotinas e perfis corrigidos.
 - **Linux e CI**: interface Linux validada pelo mantenedor; pacotes `deb`, `AppImage` (Linux) e `dmg` (macOS) gerados como artefatos no CI (ainda não instalados/testados e sem assinatura; sem release nova). macOS segue experimental, sem interface validada.
 - **Interface e usabilidade**: ícones em SVG (substituindo emojis na barra, cabeçalhos, rotinas e barra lateral), exportação de workspace via diálogo nativo "Salvar como", copiar/colar no terminal via plugin de área de transferência e botão direito (com preservação de `AltGr` e `Ctrl+K`), confirmação inline para excluir workspace (fecha com `Escape` ou clique fora) e campos numéricos com gravação ao sair, `Enter`, `Escape` ou clique fora.
 - **Linux/WSL e shell**: shell de login interativo (`-l -i -c`) com fallback para o shell configurado quando `$SHELL` não estiver definido; ConPTY condicional no Windows.

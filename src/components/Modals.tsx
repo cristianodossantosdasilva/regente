@@ -213,7 +213,7 @@ export function ProfilesModal() {
         </div>
       )}
       <div className="inline end">
-        <button onClick={() => setText(JSON.stringify(DEFAULT_PROFILES, null, 2))}>Padrões</button>
+        <button onClick={() => setText(JSON.stringify(DEFAULT_PROFILES, null, 2))}>{t("profiles.defaults")}</button>
         <button onClick={() => void detect()}>{t("profiles.detect")}</button>
         <button
           className="primary"

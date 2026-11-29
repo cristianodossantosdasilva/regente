@@ -86,6 +86,8 @@ pub struct Session {
     streaming: AtomicBool,
     /// O terminal roda o `cmd.exe`, que não trata `#` como comentário.
     cmd_shell: bool,
+    /// O shell recebeu um comando (`-Command`/`-c`), ou seja, um agente roda dentro dele.
+    wraps_command: bool,
 }
 
 /// O programa (ou o comando passado ao PowerShell com `-Command`) é o `cmd.exe`?
@@ -213,6 +215,10 @@ impl PtyManager {
             removed: AtomicBool::new(false),
             streaming: AtomicBool::new(true),
             cmd_shell: is_cmd_shell(&spec.program, &spec.args),
+            wraps_command: spec
+                .args
+                .iter()
+                .any(|a| a == "-c" || a.eq_ignore_ascii_case("-command")),
         });
         self.sessions
             .lock()
@@ -274,6 +280,14 @@ impl PtyManager {
 
     pub fn runs_cmd(&self, id: &str) -> bool {
         self.get(id).is_some_and(|s| s.cmd_shell)
+    }
+
+    /// O comando aberto dentro do shell já terminou e sobrou só o shell?
+    /// Um processo qualquer iniciado depois no mesmo shell volta a contar como "vivo".
+    pub fn command_exited(&self, id: &str) -> bool {
+        self.get(id).is_some_and(|s| {
+            s.wraps_command && s.pid.is_some_and(|pid| !crate::sys::has_live_child(pid))
+        })
     }
 
     pub fn write(&self, id: &str, data: &[u8]) -> Result<(), String> {
