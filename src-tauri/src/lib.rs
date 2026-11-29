@@ -103,7 +103,11 @@ async fn pty_spawn(
         a2.state::<Arc<AppState>>().revoke_tokens(id);
         let _ = a2.emit("pty-exit", json!({"id": id, "code": code}));
     });
-    let pid = st.pty.spawn(spec, out, exit)?;
+    let term = spec.id.clone();
+    let pid = st
+        .pty
+        .spawn(spec, out, exit)
+        .inspect_err(|_| st.revoke_tokens(&term))?;
     Ok(SpawnRes { pid })
 }
 
@@ -368,6 +372,33 @@ fn ws_delete(st: St, id: String) -> Result<(), String> {
     Ok(())
 }
 
+/// O destino vem só da janela "Salvar como" aberta aqui: a interface não escolhe o caminho.
+/// Retorna o caminho gravado, ou `None` se o usuário cancelar.
+#[tauri::command]
+async fn export_json(
+    app: tauri::AppHandle,
+    name: String,
+    text: String,
+) -> Result<Option<String>, String> {
+    use tauri_plugin_dialog::DialogExt;
+    let file_name = Path::new(&name)
+        .file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_else(|| "workspace.regente.json".into());
+    let Some(choice) = app
+        .dialog()
+        .file()
+        .add_filter("Regente", &["json"])
+        .set_file_name(file_name)
+        .blocking_save_file()
+    else {
+        return Ok(None);
+    };
+    let path = choice.into_path().map_err(|e| e.to_string())?;
+    persist::export_json(&path, &text).map_err(|e| e.to_string())?;
+    Ok(Some(path.display().to_string()))
+}
+
 #[tauri::command]
 fn config_load(st: St, name: String) -> Result<Option<String>, String> {
     let p = st
@@ -392,6 +423,7 @@ fn config_save(st: St, name: String, text: String) -> Result<(), String> {
 
 #[tauri::command]
 fn fs_read_text(path: String) -> Result<String, String> {
+    let path = sys::resolve_path(&path);
     let m = std::fs::metadata(&path).map_err(|e| e.to_string())?;
     if m.len() > 2 * 1024 * 1024 {
         return Err("arquivo maior que 2 MB".into());
@@ -402,6 +434,7 @@ fn fs_read_text(path: String) -> Result<String, String> {
 
 #[tauri::command]
 fn fs_read_base64(path: String) -> Result<String, String> {
+    let path = sys::resolve_path(&path);
     let m = std::fs::metadata(&path).map_err(|e| e.to_string())?;
     if m.len() > 12 * 1024 * 1024 {
         return Err("arquivo maior que 12 MB".into());
@@ -415,13 +448,10 @@ fn fs_read_base64(path: String) -> Result<String, String> {
 #[tauri::command]
 fn fs_write_context(root: String, rel: String, text: String) -> Result<(), String> {
     let rel_p = Path::new(&rel);
-    if rel_p.is_absolute()
-        || rel_p
-            .components()
-            .any(|c| matches!(c, std::path::Component::ParentDir))
-    {
+    if !sys::is_plain_relative(rel_p) {
         return Err("caminho inválido".into());
     }
+    let root = sys::resolve_path(&root);
     let root_p = Path::new(&root);
     if !root_p.is_dir() {
         return Err("diretório raiz inexistente".into());
@@ -506,6 +536,24 @@ fn find_cli_dir() -> Option<PathBuf> {
     Some(dir)
 }
 
+/// No Linux/WSLg a barra de título é desenhada pelo GTK (branca no tema padrão): deixa preta.
+#[cfg(target_os = "linux")]
+fn black_title_bar() {
+    use gtk::prelude::*;
+    if let Some(settings) = gtk::Settings::default() {
+        settings.set_gtk_application_prefer_dark_theme(true);
+    }
+    let css = gtk::CssProvider::new();
+    let rules = b"headerbar, headerbar:backdrop, .titlebar, .titlebar:backdrop { background: #000; border-color: #000; box-shadow: none; } headerbar, headerbar label, headerbar button { color: #e4e7ee; }";
+    if let (Ok(()), Some(screen)) = (css.load_from_data(rules), gtk::gdk::Screen::default()) {
+        gtk::StyleContext::add_provider_for_screen(
+            &screen,
+            &css,
+            gtk::STYLE_PROVIDER_PRIORITY_APPLICATION,
+        );
+    }
+}
+
 pub fn run() {
     let dir = data_dir();
     let _ = std::fs::create_dir_all(&dir);
@@ -515,8 +563,11 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_clipboard_manager::init())
         .manage(state.clone())
         .setup(move |app| {
+            #[cfg(target_os = "linux")]
+            black_title_bar();
             let handle = app.handle().clone();
             let emit: broker::Emit = Arc::new(move |name, payload| {
                 let _ = handle.emit(name, payload);
@@ -551,6 +602,7 @@ pub fn run() {
             ws_load,
             ws_save,
             ws_delete,
+            export_json,
             config_load,
             config_save,
             fs_read_text,

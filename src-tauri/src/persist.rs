@@ -53,8 +53,47 @@ pub fn save_atomic(dir: &Path, content: &str) -> io::Result<()> {
         }
     }
     let tmp = dir.join("workspace.json.tmp");
-    fs::write(&tmp, content)?;
+    {
+        use std::io::Write;
+        let mut f = fs::File::create(&tmp)?;
+        f.write_all(content.as_ref())?;
+        f.sync_all()?; // queda de energia não deixa o arquivo vazio depois do rename
+    }
     fs::rename(&tmp, &target)
+}
+
+/// Grava uma exportação no caminho escolhido pelo usuário; só aceita arquivo `.json` com conteúdo JSON válido.
+/// A gravação é atômica: um erro no meio não estraga o arquivo que já existia.
+pub fn export_json(path: &Path, content: &str) -> io::Result<()> {
+    let invalid = |m: String| io::Error::new(io::ErrorKind::InvalidInput, m);
+    let is_json = path
+        .extension()
+        .is_some_and(|e| e.eq_ignore_ascii_case("json"));
+    if !path.is_absolute() || !is_json {
+        return Err(invalid("o destino deve ser um arquivo .json".into()));
+    }
+    serde_json::from_str::<serde_json::Value>(content)
+        .map_err(|e| invalid(format!("JSON inválido: {e}")))?;
+    let name = path
+        .file_name()
+        .ok_or_else(|| invalid("destino sem nome de arquivo".into()))?
+        .to_string_lossy();
+    let tmp = path.with_file_name(format!(".{name}.{}.tmp", std::process::id()));
+    // create_new: nunca segue nem sobrescreve algo que já exista com o nome temporário.
+    let mut f = fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&tmp)?;
+    let written = {
+        use std::io::Write;
+        f.write_all(content.as_bytes()).and_then(|_| f.sync_all())
+    };
+    drop(f);
+    let result = written.and_then(|_| fs::rename(&tmp, path));
+    if result.is_err() {
+        let _ = fs::remove_file(&tmp);
+    }
+    result
 }
 
 /// Carrega o workspace; se o arquivo principal estiver corrompido, usa o backup válido mais recente.
@@ -124,5 +163,27 @@ mod tests {
         }
         save_atomic(d.path(), r#"{"a":1}"#).unwrap();
         assert!(list_backups(d.path()).len() <= MAX_BACKUPS);
+    }
+}
+
+#[cfg(test)]
+mod export_tests {
+    use super::export_json;
+
+    #[test]
+    fn exporta_somente_json_valido() {
+        let dir = std::env::temp_dir().join(format!("regente-export-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let ok = dir.join("ws.regente.json");
+        export_json(&ok, r#"{"a":1}"#).unwrap();
+        assert_eq!(std::fs::read_to_string(&ok).unwrap(), r#"{"a":1}"#);
+        export_json(&ok, r#"{"a":2}"#).unwrap(); // substitui o existente
+        assert!(export_json(&ok, "quebrado").is_err());
+        assert_eq!(std::fs::read_to_string(&ok).unwrap(), r#"{"a":2}"#);
+        assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 1, "sobrou temporário");
+        assert!(export_json(&dir.join("x.cmd"), "{}").is_err());
+        assert!(export_json(&dir.join("y.json"), "nao e json").is_err());
+        assert!(export_json(std::path::Path::new("rel.json"), "{}").is_err());
+        std::fs::remove_dir_all(dir).unwrap();
     }
 }

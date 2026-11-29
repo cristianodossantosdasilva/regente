@@ -756,11 +756,18 @@ impl Ctx {
                         }
                         n.text = t;
                     } else {
-                        n.text = edit_once(
+                        let edited = edit_once(
                             &n.text,
                             &sanitize(&s(&params, "old")),
                             &sanitize(&s(&params, "new")),
                         )?;
+                        if edited.len() > MAX_NOTE {
+                            return Err(format!(
+                                "a nota ficaria maior que {} KiB",
+                                MAX_NOTE / 1024
+                            ));
+                        }
+                        n.text = edited;
                     }
                     (id, n.title.clone(), n.text.clone())
                 };
@@ -895,7 +902,7 @@ pub async fn serve(ctx: Ctx) {
     use std::os::unix::fs::PermissionsExt;
     use tokio::net::UnixListener;
     let path = std::path::PathBuf::from(&ctx.state.pipe_name);
-    if let Some(dir) = path.parent() {
+    if let Some(dir) = path.parent().filter(|d| !d.as_os_str().is_empty()) {
         if std::fs::create_dir_all(dir).is_err() {
             eprintln!(
                 "[regente] broker não iniciou: não consegui criar {}",
@@ -904,7 +911,20 @@ pub async fn serve(ctx: Ctx) {
             return;
         }
         // Diretório só do usuário: ninguém mais enxerga nem alcança o socket.
-        let _ = std::fs::set_permissions(dir, std::fs::Permissions::from_mode(0o700));
+        // Em /tmp o nome é previsível: recusa diretório de outro usuário (o pai pode ser nosso ou do sistema).
+        use std::os::unix::fs::MetadataExt;
+        let me = unsafe { libc::getuid() };
+        let mine = |p: &std::path::Path| std::fs::symlink_metadata(p).is_ok_and(|m| m.is_dir() && m.uid() == me);
+        if !mine(dir)
+            || !dir.parent().is_some_and(|p| std::fs::metadata(p).is_ok_and(|m| m.uid() == me || m.uid() == 0))
+            || std::fs::set_permissions(dir, std::fs::Permissions::from_mode(0o700)).is_err()
+        {
+            eprintln!(
+                "[regente] broker não iniciou: {} não é um diretório exclusivo deste usuário",
+                dir.display()
+            );
+            return;
+        }
     }
     let _ = std::fs::remove_file(&path); // socket antigo de uma execução anterior com o mesmo pid
     let listener = match UnixListener::bind(&path) {
@@ -959,7 +979,11 @@ pub fn run_pre(cmd: &str, cwd: Option<&str>) -> Option<String> {
         use std::os::unix::process::CommandExt;
         c.process_group(0); // grupo próprio: dá para encerrar a árvore sem atingir o app
     }
-    if let Some(d) = cwd.filter(|d| !d.trim().is_empty() && std::path::Path::new(d).is_dir()) {
+    if let Some(d) = cwd
+        .filter(|d| !d.trim().is_empty())
+        .map(crate::sys::resolve_path)
+        .filter(|d| std::path::Path::new(d).is_dir())
+    {
         c.current_dir(d);
     }
     #[cfg(windows)]

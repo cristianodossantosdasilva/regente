@@ -82,10 +82,39 @@ pub fn unix_shell(env_shell: Option<String>) -> String {
     }
 }
 
+/// No Linux/WSL, converte `D:\\pasta` (workspace vindo do Windows) em `/mnt/d/pasta`.
+pub fn windows_to_wsl_path(path: &str) -> Option<String> {
+    let b = path.as_bytes();
+    if b.len() < 3 || !b[0].is_ascii_alphabetic() || b[1] != b':' || !matches!(b[2], b'\\' | b'/') {
+        return None;
+    }
+    Some(format!(
+        "/mnt/{}/{}",
+        (b[0] as char).to_ascii_lowercase(),
+        path[3..].replace('\\', "/")
+    ))
+}
+
+/// Caminho utilizável nesta plataforma: fora do Windows, converte caminhos `D:\...` para `/mnt/d/...`.
+pub fn resolve_path(path: &str) -> String {
+    if cfg!(windows) {
+        return path.to_string();
+    }
+    windows_to_wsl_path(path).unwrap_or_else(|| path.to_string())
+}
+
+/// Aceita só caminhos relativos simples: sem raiz, prefixo de unidade, `.` ou `..`.
+pub fn is_plain_relative(rel: &std::path::Path) -> bool {
+    rel.components().next().is_some()
+        && rel
+            .components()
+            .all(|c| matches!(c, std::path::Component::Normal(_)))
+}
+
 pub fn git(cwd: &str, args: &[&str]) -> Result<String, String> {
     let o = hidden(&mut Command::new("git"))
         .arg("-C")
-        .arg(cwd)
+        .arg(resolve_path(cwd))
         .args(args)
         .output()
         .map_err(|e| e.to_string())?;
@@ -133,6 +162,29 @@ mod tests {
         );
         assert_eq!(unix_shell(Some("".into())), "/bin/sh");
         assert_eq!(unix_shell(None), "/bin/sh");
+    }
+
+    #[test]
+    fn windows_paths_map_to_wsl_mounts() {
+        assert_eq!(
+            windows_to_wsl_path("D:\\Projetos\\Ativos").as_deref(),
+            Some("/mnt/d/Projetos/Ativos")
+        );
+        assert_eq!(windows_to_wsl_path("/home/x"), None);
+        assert_eq!(windows_to_wsl_path("C:"), None);
+    }
+
+    #[test]
+    fn context_paths_cannot_escape() {
+        use std::path::Path;
+        assert!(is_plain_relative(Path::new("notas/a.md")));
+        for bad in ["", "../a", "/etc/passwd", "a/../../b", "./a"] {
+            assert!(!is_plain_relative(Path::new(bad)), "{bad}");
+        }
+        #[cfg(windows)]
+        for bad in ["\\Users\\x", "C:x", "C:\\x"] {
+            assert!(!is_plain_relative(Path::new(bad)), "{bad}");
+        }
     }
 
     #[test]

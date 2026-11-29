@@ -160,8 +160,9 @@ impl PtyManager {
         let mut cmd = CommandBuilder::new(&spec.program);
         cmd.args(&spec.args);
         if let Some(cwd) = &spec.cwd {
-            if std::path::Path::new(cwd).is_dir() {
-                cmd.cwd(cwd);
+            let dir = crate::sys::resolve_path(cwd);
+            if std::path::Path::new(&dir).is_dir() {
+                cmd.cwd(dir);
             }
         }
         cmd.env("TERM", "xterm-256color");
