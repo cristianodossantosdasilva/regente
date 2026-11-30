@@ -2,6 +2,9 @@
 
 **O canvas onde seus agentes de código conversam.**
 
+### [⬇ Baixar para Windows](https://github.com/cristianodossantosdasilva/regente/releases/latest)
+[Instalação](docs/INSTALL.md) · [Guia de uso](docs/USER_GUIDE.md) · [Novidades](docs/CHANGELOG.md) · [Como contribuir](CONTRIBUTING.md)
+
 > English summary: [README.en.md](README.en.md)
 
 Canvas infinito para orquestrar **agentes de código** (Claude Code, Kiro, Antigravity, Codex, Gemini CLI, Copilot CLI, OpenCode…) em terminais reais, com notas, esboços, diagramas, previews de arquivo e navegador local, tudo num workspace persistente. Agentes conectados por uma linha trocam mensagens entre si (`regente ask`), mesmo sendo ferramentas diferentes. 100% local, sem telemetria, gratuito e de código aberto (MIT).
@@ -25,7 +28,7 @@ Canvas infinito para orquestrar **agentes de código** (Claude Code, Kiro, Antig
 Linux e macOS: veja o estado detalhado e como ajudar em [docs/PORTING.md](docs/PORTING.md). O Regente é jovem (versão 0.2.0). Veja o que existe e o que vem a seguir em [docs/FEATURES.md](docs/FEATURES.md) e [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Instalação rápida (Windows)
-1. Baixe `Regente_<versão>_x64-setup.exe` na página de *Releases* (e confira o SHA-256 publicado junto).
+1. Baixe `Regente_<versão>_x64-setup.exe` na [página de *Releases*](https://github.com/cristianodossantosdasilva/regente/releases/latest) (e confira o SHA-256 publicado junto).
 2. Execute o instalador (instala só para o seu usuário, sem administrador).
 3. Abra o **Regente** pelo Menu Iniciar. Os dados ficam em `%APPDATA%\Regente`.
 

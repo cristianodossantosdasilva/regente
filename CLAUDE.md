@@ -1,8 +1,8 @@
 # Regente — convenções do projeto
 
-App pessoal e local (Windows) com canvas infinito onde agentes de código (Claude Code, Kiro, AGY…) rodam em
-terminais e se comunicam por conexões desenhadas. Clone funcional **com identidade própria**: nunca copiar código,
-assets ou strings de apps proprietários. Sem telemetria; sem rede obrigatória.
+Canvas infinito e local onde agentes de código (Claude Code, Kiro, Antigravity…) rodam em terminais e se
+comunicam por conexões desenhadas. Windows é a plataforma suportada; Linux e macOS são experimentais.
+Identidade própria: nunca copiar código, assets ou textos de outros produtos. Sem telemetria; sem rede obrigatória.
 
 ## Stack
 Tauri 2 (Rust) + React/TypeScript/Vite. Terminal: xterm.js + `portable-pty` (ConPTY). Decisões em `docs/ADR-0001-arquitetura.md`.
@@ -17,13 +17,13 @@ Tauri 2 (Rust) + React/TypeScript/Vite. Terminal: xterm.js + `portable-pty` (Con
 ## Comandos
 ```
 npm install                 # uma vez
-npm test                    # vitest (51 testes)
-cargo test --workspace -- --test-threads=1   # Rust no Windows (68 testes, incl. e2e do broker com PTY real e carga de 20 terminais)
+npm test                    # vitest
+cargo test --workspace -- --test-threads=1   # Rust (inclui e2e do broker com PTY real e carga de 20 terminais)
 npx tauri dev               # desenvolvimento
 npx tauri build --no-bundle # app em target/release/regente-app.exe
 cargo build --release -p regente-cli   # (antes do instalador: `npx tauri build --config src-tauri/tauri.bundle.conf.json` embute estes .exe; `cargo test` e `tauri build --no-bundle` não precisam dele) regente.exe + regente-mcp.exe (ficam ao lado do app → entram no PATH dos terminais)
 ```
-Ver `Makefile` / `scripts/build.ps1`. Se o MSVC local não tiver `lib\x64` (esta máquina só tem `lib\onecore`), veja "Ambiente de build" no README.
+Ver `Makefile` / `scripts/build.ps1`. Se o MSVC local não tiver `lib\x64`, veja "Ambiente de build" em `docs/ADR-0001-arquitetura.md`.
 
 ## Regras
 - Segurança do broker: pipe só local + **token por terminal** (remetente deduzido do token, `from` do cliente é só conferido) injetado só nos terminais do app; injeção no PTY **somente** via broker;

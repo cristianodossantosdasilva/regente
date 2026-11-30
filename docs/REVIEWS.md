@@ -1,5 +1,7 @@
 # Revisões e verificação
 
+> Registro histórico do desenvolvimento da versão **0.1.0**. Números e limitações abaixo são daquela época; o estado atual está no [CHANGELOG](CHANGELOG.md) e em [TESTING.md](TESTING.md).
+
 ## Revisões feitas pelos agentes (via o próprio Regente)
 Cenário: terminal com Claude Code real → `regente ask <agente> … --wait` → agente real responde com `regente reply` → resposta volta ao Claude Code.
 Nenhum agente foi iniciado com flags de bypass de permissão; o Claude Code ficou restrito a `Bash(regente:*)` e as permissões pedidas por Kiro/AGY foram aprovadas manualmente, uma a uma.
@@ -25,7 +27,7 @@ Nenhum agente foi iniciado com flags de bypass de permissão; o Claude Code fico
 Além disso, os E2E encontraram e corrigiram: nó novo nascendo fora da tela (agora é trazido para a vista), seletor de perfil que não repetia a mesma escolha, campo de renomear sem seleção do texto, nós novos sobrepostos (posicionamento por espaço livre).
 
 ## Verificação (evidências)
-Todas executadas nesta máquina (Windows 11), contra o **app nativo real** (`regente-app.exe` release), com PTY, broker e disco reais.
+Todas executadas em Windows 11, contra o **app nativo real** (`regente-app.exe` release), com PTY, broker e disco reais.
 
 | Item | Como | Resultado |
 |---|---|---|

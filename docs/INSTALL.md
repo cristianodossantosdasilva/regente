@@ -107,7 +107,7 @@ npx tauri build --no-bundle              # use --debug para compilar mais rápid
 ```
 Onde ficam os dados: Linux `~/.local/share/Regente` (ou `$XDG_DATA_HOME/Regente`); macOS `~/Library/Application Support/Regente`. O socket do broker fica em `$XDG_RUNTIME_DIR/regente/` (diretório `0700`, socket `0600`).
 
-**Limites desta versão**: o `regente read` pode perder o começo de linhas longas em shells com *readline* (bash do macOS); a tela de rotinas ainda diz "PowerShell" mas executa `sh -c`; o CI gera os pacotes (deb, AppImage, dmg), mas eles ainda não foram instalados nem testados.
+**Limites desta versão**: o `regente read` pode perder o começo de linhas longas em shells com *readline* (bash do macOS); o CI gera os pacotes (deb, AppImage, dmg), mas eles ainda não foram instalados nem testados.
 
 ## Verificar a instalação
 Abra um terminal **dentro do Regente** e rode:

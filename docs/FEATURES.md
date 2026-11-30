@@ -9,6 +9,8 @@ Objetivo: orquestração automatizada de agentes de código num canvas, leve, lo
 | Conexões direcionais, anti-loop, pausa global, confirmação humana, recusa de entrega em `cmd.exe`, expiração de 24 h em perguntas sem resposta, log de auditoria | ✅ |
 | CLI `regente` e MCP: `peers`, `send`, `ask --wait`, `reply`, `read` | ✅ |
 | `ask --batch` (vários agentes em paralelo, saída JSON) | ✅ |
+| Recusa de envio a agente já encerrado (nada é digitado no shell) | ✅ |
+| Confirmação antes de fechar terminal pelo `Delete` e de excluir workspace; exportação por "Salvar como" | ✅ |
 | Notas compartilhadas: ler por faixa, `add`, `edit` por trecho único, `write` | ✅ |
 | `peers` com nome próprio, estado ocioso/ocupado e notas travadas | 🔜 |
 | `regente debug` (diagnóstico do pipe/token/terminal) | ✅ |

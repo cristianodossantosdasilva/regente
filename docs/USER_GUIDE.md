@@ -199,6 +199,7 @@ Engrenagem na barra superior:
 | `orquestração pausada pelo usuário` | Despause (botão Pausar ou paleta) |
 | `limite de profundidade (4) excedido` | Possível loop entre agentes. Digite algo no terminal para zerar a cadeia e revise o fluxo |
 | Agente não aparece na lista de perfis | O comando não está no `PATH` do Windows. Instale a ferramenta ou ajuste o comando do perfil |
+| Mensagem recusada: o agente do destino não está mais em execução | O agente saiu e sobrou só o shell. Reinicie o terminal de destino |
 | Mensagem recusada: destino é `cmd.exe` | O `cmd.exe` executaria a mensagem como comando; use um terminal PowerShell ou shell POSIX |
 | Mensagem aparece como `# …` num terminal | É esperado em shell comum (vira comentário). Agentes de interface de texto recebem a mensagem normalmente |
 | Terminal "aguardando entrada" parado | O agente pediu aprovação; aprove no próprio terminal |

@@ -2,6 +2,11 @@
 
 **The canvas where your coding agents talk to each other.**
 
+### [⬇ Download for Windows](https://github.com/cristianodossantosdasilva/regente/releases/latest)
+
+![Two terminals exchanging messages on the Regente canvas](docs/screens/orquestracao-atividade.png)
+*The interface is available in English and Brazilian Portuguese (shown).*
+
 An infinite canvas to orchestrate **coding agents** (Claude Code, Kiro, Antigravity, Codex, Gemini CLI, Copilot CLI, OpenCode…) running in real terminals, with notes, sketches, diagrams, file previews and a local browser, all in a persistent workspace. Agents connected by a line can message each other (`regente ask`) even when they are different tools. 100% local, no telemetry, free and open source (MIT).
 
 > Most of the documentation is currently in **Brazilian Portuguese** (see [README.md](README.md)). Translations are very welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). The UI itself supports English (Settings → Language).
@@ -20,7 +25,7 @@ An infinite canvas to orchestrate **coding agents** (Claude Code, Kiro, Antigrav
 | **macOS** | 🧪 **Experimental.** GitHub CI (real macOS) builds the app, passes the backend tests, and builds a `dmg` artifact (not yet installed/tested and unsigned; not part of the release). **UI not yet validated** |
 
 ## Install (Windows)
-Download `Regente_<version>_x64-setup.exe` from the Releases page, verify the published SHA-256, run it (per-user install, no admin needed). Releases are not signed by a certificate authority, so SmartScreen may warn you. Details, portable install and building from source: [docs/INSTALL.md](docs/INSTALL.md) (Portuguese).
+Download `Regente_<version>_x64-setup.exe` from the [Releases page](https://github.com/cristianodossantosdasilva/regente/releases/latest), verify the published SHA-256, run it (per-user install, no admin needed). Releases are not signed by a certificate authority, so SmartScreen may warn you. Details, portable install and building from source: [docs/INSTALL.md](docs/INSTALL.md) (Portuguese).
 
 ## What it does
 - **Canvas** with terminals, notes, sketches, diagrams, file previews and a localhost-only browser.

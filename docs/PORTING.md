@@ -7,9 +7,9 @@ O código das etapas 1 a 6 abaixo está escrito e **foi exercitado no Linux**; n
 
 | Verificação | Resultado |
 |---|---|
-| Windows: toda a suíte (a lógica de conexão é compartilhada com o socket Unix) | ✅ 68 testes de Rust, 51 do front |
-| **Linux** (Ubuntu 24.04 em WSL2): `cargo test --workspace -- --test-threads=1` | ✅ **56 testes**: 42 de unidade, **9 de integração do broker com PTYs reais e socket Unix** (tokens por terminal, coordenador, `keys`, rotinas e pré-execução, pausa, linha enorme), a carga de 20 terminais e os do MCP |
-| Linux: `tsc` e `npm test` | ✅ 42 testes do front |
+| Windows: toda a suíte (a lógica de conexão é compartilhada com o socket Unix) | ✅ 71 testes de Rust, 55 do front (0.2.0) |
+| **Linux** (CI no Ubuntu; também Ubuntu 24.04 em WSL2): `cargo test --workspace -- --test-threads=1` | ✅ **68 testes** no CI da 0.2.0, incluindo **9 de integração do broker com PTYs reais e socket Unix** (tokens por terminal, coordenador, `keys`, rotinas e pré-execução, pausa, linha enorme), a carga de 20 terminais e os do MCP |
+| Linux: `tsc` e `npm test` | ✅ 55 testes do front |
 | Linux: compilar o app (`npx tauri build --debug --no-bundle`) | ✅ |
 | Linux: abrir o app sob **Xvfb** (tela virtual) | ✅ o processo sobe e fica de pé; o broker cria `…/regente/broker-<pid>.sock` com diretório `0700` e socket `0600`; os dados vão para `$XDG_DATA_HOME/Regente` |
 | Linux: **E2E de interface** (`bash e2e/run-linux.sh`, WebDriver via `tauri-driver` + Xvfb): workspace, bash real, `regente debug/status/peers/send/ask/reply`, coordenador (`recruit`/`dismiss`) | ✅ **13 de 13** (`smoke.mjs`) |

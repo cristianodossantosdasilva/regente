@@ -72,7 +72,7 @@ A injeção no PTY **só** acontece dentro do broker, depois de todas as checage
 O broker não cria nós; ele **pede à interface**: emite `coord-request` (com prazo de 10 s), a interface executa (`handleCoord` em `actions.ts`) e responde com o comando Tauri `coord_answer`. O broker reserva a vaga antes de pedir, aplica limites de taxa e registra tudo.
 
 ### 4. Rotinas
-A interface agenda (`lib/routines.ts`, função pura `isDue`) e chama o comando Tauri `routine_fire`, que executa `Ctx::fire_routine` no broker: pré-execução opcional (PowerShell, 60 s), `{{output}}`, sanitização, reconferência de pausa e injeção. **Não existe método de rotina no pipe**, então agentes não podem criar nem disparar rotinas.
+A interface agenda (`lib/routines.ts`, função pura `isDue`) e chama o comando Tauri `routine_fire`, que executa `Ctx::fire_routine` no broker: pré-execução opcional (PowerShell no Windows, `sh` no Linux/macOS; 60 s), `{{output}}`, sanitização, reconferência de pausa e injeção. **Não existe método de rotina no pipe**, então agentes não podem criar nem disparar rotinas.
 
 ### 5. Persistência
 - `workspace.json` por workspace em `%APPDATA%\Regente\workspaces\<id>\`, escrito de forma **atômica** (arquivo temporário + renomear).
@@ -104,5 +104,13 @@ A interface agenda (`lib/routines.ts`, função pura `isDue`) e chama o comando 
 | Log de auditoria em memória / arquivo | 2000 entradas / rotaciona em 5 MB, com 5 cópias | `orchestrator.rs`, `broker.rs` |
 | Pré-execução de rotina | 60 s, 8 KB de saída | `broker.rs` |
 
-## Pontos específicos do Windows (o que precisa mudar para portar)
-Veja a lista completa e o plano em [PORTING.md](PORTING.md): *named pipe* (`broker.rs`, `cli/src/lib.rs`), `taskkill` (`pty.rs`), PowerShell na pré-execução e na detecção de shell (`broker.rs`, `sys.rs`), `APPDATA` (`lib.rs`), `.exe` fixos (`lib.rs`, `cli/src/main.rs`) e o empacotamento NSIS.
+## Diferenças por plataforma
+| | Windows | Linux e macOS (experimental) |
+|---|---|---|
+| Transporte do broker | *named pipe* | socket Unix |
+| Encerramento de processos | `taskkill` | grupos de processos |
+| Pré-execução de rotinas | PowerShell | `sh` |
+| Dados | `%APPDATA%\Regente` | `~/.local/share/Regente` (Linux), `~/Library/Application Support/Regente` (macOS) |
+| Pacote | instalador NSIS (na release) | `deb`, `AppImage`, `dmg` (artefatos do CI) |
+
+Detalhes e o que falta em [PORTING.md](PORTING.md).

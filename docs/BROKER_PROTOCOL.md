@@ -40,11 +40,11 @@ Legenda de permissões: **P** = respeita a pausa global; **C** = só coordenador
 ### Mensagens
 | Método | Params | Resultado | Regras |
 |---|---|---|---|
-| `send` | `to`, `body` | `{id}` | P, conexão, anti-loop, 30/min, ≤ 32 KiB; confirmação humana se a conexão a exigir; recusa destino `cmd.exe` |
+| `send` | `to`, `body` | `{id}` | P, conexão, anti-loop, 30/min, ≤ 32 KiB; confirmação humana se a conexão a exigir; recusa destino `cmd.exe` e destino cujo agente já encerrou |
 | `ask` | `to`, `body`, `wait?`, `timeoutS?` (5–3600, padrão 300) | `{id}` ou, com `wait`, `{id, reply}` | Igual a `send`; com `wait` bloqueia até o par responder ou estourar o tempo; perguntas sem resposta expiram em 24 h (preservadas enquanto `--wait` estiver aberto) |
 | `reply` | `id`, `body` | `{ok}` | P; só o destinatário da mensagem `id`; ≤ 32 KiB; o texto é sanitizado |
 | `read` | `peer`, `last?` (1–500, padrão 40) | `{text}` | conexão; saída recente do par sem sequências ANSI |
-| `keys` | `to`, `keys` | `{text, to}` | P, conexão, a conexão precisa ter **Permitir teclas** (origem→destino) e **não** exigir confirmação; escapes `\n` `\t` `\e` `\xNN` `\\`; ≤ 512 bytes; devolve as últimas linhas do alvo |
+| `keys` | `to`, `keys` | `{text, to}` | P, conexão, a conexão precisa ter **Permitir teclas** (origem→destino) e **não** exigir confirmação; escapes `\n` `\t` `\e` `\xNN` `\\`; ≤ 512 bytes; recusa destino cujo agente já encerrou; devolve as últimas linhas do alvo |
 
 Resolução de `to`/`peer`: id, nome exato ou prefixo único do nome, **entre as conexões do remetente**.
 

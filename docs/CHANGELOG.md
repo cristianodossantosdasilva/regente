@@ -16,7 +16,7 @@
 - **Linux**: E2E de interface por WebDriver (`e2e/run-linux.sh`, 36 verificações: broker/CLI, nós, rotinas, templates, importação endurecida e reinício). Corrige o shell padrão no Unix (usava o `pwsh.exe` do Windows no WSL; agora `$SHELL`).
 - **Linux e macOS (experimental)**: broker por socket Unix, encerramento de grupos de processos, pré-execução por `sh`, pasta de dados por plataforma. Backend testado no Ubuntu 24.04 (56 testes de Rust) e no CI do macOS; interface Linux validada pelo mantenedor e macOS segue sem interface validada.
 
-## 0.1.0 — 2026-11-22 (Fases 0–5, execução autônoma)
+## 0.1.0 — 2026-11-22
 
 ### Incluído na release pública 0.1.0
 - Release: `scripts/release.ps1` remove caminhos pessoais dos binários; `tauri.bundle.conf.json` separa os recursos do instalador (`cargo test` funciona em cópia nova).
@@ -46,7 +46,7 @@
 - git branch/dirty no cabeçalho, git worktree por agente, busca global (nós, notas, saída de terminais), paleta Ctrl+K, notificações nativas,
   esboço, diagrama, preview de arquivo, navegador localhost, tema claro/escuro, i18n pt-BR/en, espelhamento de notas em `.regente/`.
 
-### Validação e revisões (execução autônoma)
+### Validação e revisões
 - E2E no app nativo via DevTools Protocol (`e2e/`): 21 + 16 + 3 + 2 verificações; agentes reais Claude Code → Kiro e → AGY pelo próprio canvas.
 - Correções vindas do Kiro (anti-loop, confirmação, entradas vazias, overflow) e do AGY (zoom, rótulos de conexão, injeção como comentário em shells).
 - Correções vindas dos E2E: nó novo fora da tela, seletor de perfil, renomear, sobreposição de nós.

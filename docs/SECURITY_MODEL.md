@@ -47,6 +47,7 @@ O Regente executa **agentes de código** com acesso ao seu computador e deixa qu
 |---|---|
 | Sanitização de texto | Caracteres de controle (inclui ESC), separadores de linha Unicode, marcas bidi e zero-width são removidos de mensagens, respostas, status, nomes e notificações |
 | Injeção segura | Em shell comum a mensagem entra como **comentário**; em agentes de interface de texto, por *bracketed paste* |
+| Agente já encerrado | Em terminal aberto com perfil de agente, `send`, `ask`, `keys` e rotinas são **recusados** quando não há mais processo abaixo do shell: nada é digitado nele (a 0.1.0 não fazia isso) |
 | Tetos de tamanho | Mensagem 32 KiB, nota 256 KiB, linha do pipe 1 MiB |
 | Workspaces importados | Tratados como **não confiáveis**: você escolhe a pasta raiz; coordenador, teclas, papéis e rotinas são removidos; toda conexão passa a exigir confirmação |
 | Conteúdo exibido | HTML cru em Markdown é descartado; links só `http(s)`/`mailto`/relativos; navegador embutido só `localhost`; CSP restrita |
@@ -57,6 +58,8 @@ Sem telemetria, sem atualização automática, sem rede por padrão. Segredos (t
 
 ## O que o Regente **não** garante (limites conhecidos)
 Estes pontos são conhecidos e estão documentados por honestidade; contribuições para resolvê-los são bem-vindas.
+
+- **Detecção de agente encerrado é por processo.** Se, depois que o agente sair, você iniciar outro programa no mesmo terminal, ele conta como "em execução" e voltará a receber texto.
 
 1. **O token vale para todo processo do terminal.** Qualquer programa que um agente execute naquele terminal herda `REGENTE_TOKEN` e pode usar as permissões **daquele terminal** (não as de outros). É inerente ao modelo; proteja-se limitando o que os agentes executam.
 2. **`read` e as notas expõem texto.** Um agente conectado pode ler a saída do par e as notas conectadas, inclusive segredos que apareçam ali.
