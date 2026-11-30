@@ -9,7 +9,7 @@ const LOAD_CMD: &str = "for /L %i in (1,1,400) do @echo linha-%i-carga\r";
 const LOAD_CMD: &str = "i=1; while [ $i -le 400 ]; do echo linha-$i-carga; i=$((i+1)); done\r";
 
 use regente_lib::pty::{ExitSink, OutputSink, PtyManager, SpawnSpec};
-use regente_lib::sys::tree_usage;
+use regente_lib::sys::{tree_report, tree_usage};
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
@@ -119,6 +119,12 @@ fn twenty_terminals_stay_responsive_and_bounded() {
         "20 terminais: spawn={spawn_time:?}, RAM agregada={total_mb:.1} MB, eventos={}",
         events.load(Ordering::Relaxed)
     );
+    // Acima do normal (~160 MB no Windows): registra o que foi contado, para investigar picos no CI.
+    if total_mb > 400.0 {
+        for (id, root) in &roots {
+            println!("{id}: {:#?}", tree_report(&sys, *root));
+        }
+    }
     assert!(
         total_mb < 1500.0,
         "RAM agregada alta demais: {total_mb:.0} MB"

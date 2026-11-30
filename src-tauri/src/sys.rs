@@ -1,5 +1,5 @@
 //! Utilidades de sistema: uso de CPU/RAM por árvore de processos, git, busca no PATH, base64.
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::process::Command;
 use sysinfo::{Pid, ProcessStatus, ProcessesToUpdate, System};
 
@@ -13,38 +13,60 @@ fn hidden(cmd: &mut Command) -> &mut Command {
     cmd
 }
 
-/// CPU (% de um núcleo normalizado pelo total de núcleos) e RAM (bytes) somados na árvore de cada raiz.
-pub fn tree_usage(sys: &mut System, roots: &[(String, u32)]) -> HashMap<String, (f32, u64)> {
-    sys.refresh_processes(ProcessesToUpdate::All, true);
-    let cores = std::thread::available_parallelism()
-        .map(|n| n.get())
-        .unwrap_or(1) as f32;
+/// O Windows reaproveita IDs: um processo cujo pai já encerrou continua apontando para aquele número,
+/// que pode virar o de um terminal novo. Filho mais velho que o "pai" não é filho. `0` = horário desconhecido.
+fn is_real_child(child_start: u64, parent_start: u64) -> bool {
+    child_start == 0 || child_start >= parent_start
+}
+
+/// A raiz e seus descendentes, cada um uma única vez (mesmo que os IDs reaproveitados formem um ciclo).
+fn tree_of(root: Pid, children: &HashMap<Pid, Vec<Pid>>) -> Vec<Pid> {
+    let mut seen = HashSet::new();
+    let mut stack = vec![root];
+    let mut tree = Vec::new();
+    while let Some(pid) = stack.pop() {
+        if tree.len() >= 512 || !seen.insert(pid) {
+            continue;
+        }
+        tree.push(pid);
+        if let Some(c) = children.get(&pid) {
+            stack.extend(c.iter().copied());
+        }
+    }
+    tree
+}
+
+/// Mapa pai -> filhos verdadeiros, sem threads.
+fn children_map(sys: &System) -> HashMap<Pid, Vec<Pid>> {
     let mut children: HashMap<Pid, Vec<Pid>> = HashMap::new();
     // No Linux o sysinfo lista cada thread como um "processo" que repete a RAM do dono: ignore-as.
     for (pid, p) in sys.processes() {
         if p.thread_kind().is_some() {
             continue;
         }
-        if let Some(parent) = p.parent() {
+        let Some(parent) = p.parent() else { continue };
+        let parent_start = sys.process(parent).map_or(0, |x| x.start_time());
+        if is_real_child(p.start_time(), parent_start) {
             children.entry(parent).or_default().push(*pid);
         }
     }
+    children
+}
+
+/// CPU (% de um núcleo normalizado pelo total de núcleos) e RAM (bytes) somados na árvore de cada raiz.
+pub fn tree_usage(sys: &mut System, roots: &[(String, u32)]) -> HashMap<String, (f32, u64)> {
+    sys.refresh_processes(ProcessesToUpdate::All, true);
+    let cores = std::thread::available_parallelism()
+        .map(|n| n.get())
+        .unwrap_or(1) as f32;
+    let children = children_map(sys);
     let mut out = HashMap::new();
     for (id, root) in roots {
-        let mut stack = vec![Pid::from_u32(*root)];
         let (mut cpu, mut mem) = (0f32, 0u64);
-        let mut seen = 0;
-        while let Some(pid) = stack.pop() {
-            seen += 1;
-            if seen > 512 {
-                break;
-            }
+        for pid in tree_of(Pid::from_u32(*root), &children) {
             if let Some(p) = sys.process(pid) {
                 cpu += p.cpu_usage();
                 mem += p.memory();
-            }
-            if let Some(c) = children.get(&pid) {
-                stack.extend(c.iter().copied());
             }
         }
         out.insert(id.clone(), (cpu / cores, mem));
@@ -52,14 +74,37 @@ pub fn tree_usage(sys: &mut System, roots: &[(String, u32)]) -> HashMap<String, 
     out
 }
 
+/// Processos contados na árvore de `root`, para diagnóstico: uma linha por processo, com a mesma regra
+/// de `tree_usage`. Use depois de chamá-la, sobre o mesmo `System`.
+pub fn tree_report(sys: &System, root: u32) -> Vec<String> {
+    tree_of(Pid::from_u32(root), &children_map(sys))
+        .into_iter()
+        .filter_map(|pid| sys.process(pid))
+        .map(|p| {
+            format!(
+                "pid={} pai={:?} nome={:?} mb={} inicio={}",
+                p.pid(),
+                p.parent(),
+                p.name(),
+                p.memory() / 1048576,
+                p.start_time()
+            )
+        })
+        .collect()
+}
+
 /// Há algum processo filho vivo (nem thread, nem zumbi) de `pid`?
 pub fn has_live_child(pid: u32) -> bool {
     let mut sys = System::new();
     sys.refresh_processes(ProcessesToUpdate::All, true);
-    let parent = Some(Pid::from_u32(pid));
-    sys.processes().values().any(|p| {
-        p.thread_kind().is_none() && p.status() != ProcessStatus::Zombie && p.parent() == parent
-    })
+    children_map(&sys)
+        .get(&Pid::from_u32(pid))
+        .is_some_and(|c| {
+            c.iter().any(|x| {
+                sys.process(*x)
+                    .is_some_and(|p| p.status() != ProcessStatus::Zombie)
+            })
+        })
 }
 
 pub fn which(name: &str) -> Option<String> {
@@ -257,6 +302,27 @@ mod tests {
         let me = std::process::id();
         let u = tree_usage(&mut s, &[("self".into(), me)]);
         assert!(u["self"].1 > 0);
+    }
+
+    #[test]
+    fn process_with_a_reused_parent_id_is_not_a_child() {
+        assert!(is_real_child(60, 50));
+        assert!(is_real_child(50, 50), "criado no mesmo segundo");
+        assert!(
+            !is_real_child(10, 50),
+            "mais velho que o pai: o ID foi reaproveitado"
+        );
+        assert!(
+            is_real_child(0, 50),
+            "horário desconhecido não descarta o processo"
+        );
+    }
+
+    #[test]
+    fn tree_counts_each_process_once_even_with_a_cycle() {
+        let p = Pid::from_u32;
+        let children = HashMap::from([(p(1), vec![p(2)]), (p(2), vec![p(3)]), (p(3), vec![p(1)])]);
+        assert_eq!(tree_of(p(1), &children), vec![p(1), p(2), p(3)]);
     }
 
     #[cfg(target_os = "linux")]

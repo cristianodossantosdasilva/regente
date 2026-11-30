@@ -1,11 +1,14 @@
 # Changelog
 
-## 0.2.0 (ainda não publicada)
+## 0.2.0 — 2026-11-29
 - **Correção (segurança, afeta a 0.1.0)**: se o agente de um terminal já tinha encerrado, a mensagem de outro agente podia ser digitada e executada no shell. Agora mensagens e `keys` são recusados. Atualize a partir da 0.1.0.
+- **Problema conhecido**: no Windows, a RAM por terminal pode aparecer inflada em casos raros; o teste de carga registra os processos contados quando isso acontece.
+- **Correção (RAM por terminal)**: no Windows, que reaproveita IDs de processo, um processo mais antigo que o suposto pai deixa de ser somado ao terminal (e de contar como agente em execução).
 - **Correção (Linux)**: a RAM/CPU por terminal contava cada thread como um processo.
 - **Interface**: marcas das conexões em SVG; "Permitir teclas" desabilitado quando a conexão exige confirmação; textos de rotinas e perfis corrigidos.
 - **Correção (interface)**: clicar no cabeçalho de um terminal tira o foco dele, e o `Ctrl+K` volta a abrir a paleta (dentro do terminal, o `Ctrl+K` vai para o agente).
-- **Linux e CI**: interface Linux validada pelo mantenedor; pacotes `deb`, `AppImage` (Linux) e `dmg` (macOS) gerados como artefatos no CI (ainda não instalados/testados e sem assinatura; sem release nova). macOS segue experimental, sem interface validada.
+- **Interface**: a tecla `Delete` pede confirmação antes de fechar um terminal.
+- **Linux e CI**: interface Linux validada pelo mantenedor; pacotes `deb`, `AppImage` (Linux) e `dmg` (macOS) gerados como artefatos no CI (ainda não instalados/testados e sem assinatura; fora da release). macOS segue experimental, sem interface validada.
 - **Interface e usabilidade**: ícones em SVG (substituindo emojis na barra, cabeçalhos, rotinas e barra lateral), exportação de workspace via diálogo nativo "Salvar como", copiar/colar no terminal via plugin de área de transferência e botão direito (com preservação de `AltGr` e `Ctrl+K`), confirmação inline para excluir workspace (fecha com `Escape` ou clique fora) e campos numéricos com gravação ao sair, `Enter`, `Escape` ou clique fora.
 - **Linux/WSL e shell**: shell de login interativo (`-l -i -c`) com fallback para o shell configurado quando `$SHELL` não estiver definido; ConPTY condicional no Windows.
 - **Segurança**: entrega de mensagens recusada em terminais `cmd.exe`; perguntas sem resposta expiram em 24 h; o log de auditoria guarda 5 cópias; o nome do pipe no Windows ganhou sufixo aleatório; a escrita de contexto recusa link simbólico ou junção; a exportação só grava no caminho escolhido em "Salvar como"; limite ao editar notas.

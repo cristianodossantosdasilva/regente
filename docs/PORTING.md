@@ -15,7 +15,7 @@ O código das etapas 1 a 6 abaixo está escrito e **foi exercitado no Linux**; n
 | Linux: **E2E de interface** (`bash e2e/run-linux.sh`, WebDriver via `tauri-driver` + Xvfb): workspace, bash real, `regente debug/status/peers/send/ask/reply`, coordenador (`recruit`/`dismiss`) | ✅ **13 de 13** (`smoke.mjs`) |
 | Linux: nós, rotinas (pré-execução por `sh`, lembrete), templates, importação endurecida, **reinício do app** com restauração do workspace | ✅ **23 de 23** (`features.mjs`) |
 | Linux: interface testada pelo mantenedor | ✅ validada |
-| Linux: pacotes `deb` e `AppImage` gerados como artefatos no CI | 🧪 gerados no CI (ainda não instalados/testados e sem assinatura; sem release nova) |
+| Linux: pacotes `deb` e `AppImage` gerados como artefatos no CI | 🧪 gerados no CI (ainda não instalados/testados e sem assinatura; fora da release) |
 | **macOS** (CI do GitHub, hardware Apple real): compilar o app e `cargo test --workspace` | ✅ passa (com um ajuste no teste de `read`, veja "Limitação conhecida") |
 | macOS: abrir a interface, terminais, E2E | ❌ não verificado por ninguém. O `tauri-driver` **não suporta macOS** (não há driver para o WKWebView), então só uma pessoa com um Mac consegue validar a interface |
 
@@ -102,7 +102,7 @@ sudo apt install build-essential curl wget file libxdo-dev libssl-dev \
 - **Fazer**: revisar eventuais casos de borda da injeção por *bracketed paste* no `bash` do macOS.
 
 ### 7. Janela, ícones e empacotamento
-- **Atual**: o CI já gera alvos `deb`, `AppImage` (Linux) e `dmg` (macOS) como artefatos, ainda não instalados/testados e sem assinatura (sem release nova).
+- **Atual**: o CI já gera alvos `deb`, `AppImage` (Linux) e `dmg` (macOS) como artefatos, ainda não instalados/testados e sem assinatura (fora da release).
 - **Fazer**: validar a instalação dos pacotes gerados; no macOS, assinatura e notarização (o app roda sem, mas o Gatekeeper avisará). Rever a CSP no WebKitGTK/WKWebView.
 
 ### 7b. Atalhos e fontes

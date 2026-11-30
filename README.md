@@ -1,18 +1,26 @@
 # Regente
 
+**O canvas onde seus agentes de código conversam.**
+
 > English summary: [README.en.md](README.en.md)
 
 Canvas infinito para orquestrar **agentes de código** (Claude Code, Kiro, Antigravity, Codex, Gemini CLI, Copilot CLI, OpenCode…) em terminais reais, com notas, esboços, diagramas, previews de arquivo e navegador local, tudo num workspace persistente. Agentes conectados por uma linha trocam mensagens entre si (`regente ask`), mesmo sendo ferramentas diferentes. 100% local, sem telemetria, gratuito e de código aberto (MIT).
 
 ![Orquestração](docs/screens/orquestracao-atividade.png)
 
+## Antes de usar
+- **Não é um sandbox:** os agentes rodam com as permissões do seu usuário. A pausa global e a confirmação humana por conexão dão mais controle, mas não isolam o sistema.
+- **Sem atualização automática:** baixe versões novas na página de *Releases* e confira o SHA-256. Se você usa a 0.1.0, atualize: ela podia digitar e executar no shell a mensagem destinada a um agente já encerrado.
+- **`Ctrl+K`:** dentro de um terminal, vai para o agente. Para abrir a paleta, clique antes no cabeçalho do terminal ou use o botão **Ctrl K** da barra.
+- **Um mantenedor:** projeto independente, com suporte em regime de melhor esforço.
+
 ## Status e plataformas
 
 | Plataforma | Situação |
 |---|---|
 | **Windows 10/11 (x64)** | ✅ Suportado e testado (instalador `.exe`, testes automáticos e E2E no app real) |
-| **Linux** | 🧪 **Experimental**. O backend passa nos testes no Ubuntu 24.04, um **E2E de interface** (36 verificações, WebDriver) passa e **a interface foi testada pelo mantenedor**. O CI gera pacotes `deb` e `AppImage` como artefatos (ainda não instalados/testados e sem assinatura; sem release nova). Ou compile do código ([docs/INSTALL.md](docs/INSTALL.md)) |
-| **macOS** | 🧪 **Experimental**. O CI do GitHub (macOS real) compila o app, passa os testes do backend e gera `dmg` como artefato (não instalado/testado e sem assinatura; sem release nova). **Interface ainda não validada** |
+| **Linux** | 🧪 **Experimental**. O backend passa nos testes no Ubuntu 24.04, um **E2E de interface** (36 verificações, WebDriver) passa e **a interface foi testada pelo mantenedor**. O CI gera pacotes `deb` e `AppImage` como artefatos (ainda não instalados/testados e sem assinatura; fora da release). Ou compile do código ([docs/INSTALL.md](docs/INSTALL.md)) |
+| **macOS** | 🧪 **Experimental**. O CI do GitHub (macOS real) compila o app, passa os testes do backend e gera `dmg` como artefato (não instalado/testado e sem assinatura; fora da release). **Interface ainda não validada** |
 
 Linux e macOS: veja o estado detalhado e como ajudar em [docs/PORTING.md](docs/PORTING.md). O Regente é jovem (versão 0.2.0). Veja o que existe e o que vem a seguir em [docs/FEATURES.md](docs/FEATURES.md) e [docs/ROADMAP.md](docs/ROADMAP.md).
 

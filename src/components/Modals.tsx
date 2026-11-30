@@ -239,9 +239,10 @@ function PromptBody({ p }: { p: NonNullable<import("../store").Ui["prompt"]> }) 
   }, []);
   return (
     <Modal title={p.title} onClose={() => p.resolve(null)}>
-      <input ref={ref} className="big" value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => e.key === "Enter" && p.resolve(v)} />
+      {!p.confirm && <input ref={ref} className="big" value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => e.key === "Enter" && p.resolve(v)} />}
       <div className="inline end">
-        <button onClick={() => p.resolve(null)}>{t("common.cancel")}</button>
+        {/* na confirmação o foco começa em Cancelar: um Enter por engano não apaga nada */}
+        <button autoFocus={p.confirm} onClick={() => p.resolve(null)}>{t("common.cancel")}</button>
         <button className="primary" onClick={() => p.resolve(v)}>
           {t("common.ok")}
         </button>

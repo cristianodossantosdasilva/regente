@@ -1,6 +1,6 @@
 import { sendNotification, isPermissionGranted, requestPermission } from "@tauri-apps/plugin-notification";
 import { open as openDialog } from "@tauri-apps/plugin-dialog";
-import { askText, getState, setState, setUi, toast } from "./store";
+import { askConfirm, askText, getState, setState, setUi, toast } from "./store";
 import { api, on } from "./lib/ipc";
 import { compilePatterns, computeState } from "./lib/agentState";
 import { centerOn, fitViewport, isFullyVisible, placeNear, Rect, MAX_ZOOM, MIN_ZOOM, clamp } from "./lib/geometry";
@@ -48,6 +48,15 @@ export function updateNode(id: string, patch: Partial<AnyNode>) {
 export function removeNode(id: string) {
   mutateWs((ws) => ({ ...ws, nodes: ws.nodes.filter((n) => n.id !== id), edges: ws.edges.filter((e) => e.from !== id && e.to !== id) }));
   if (getState().selection === id) setState({ selection: null });
+}
+
+/** Tecla Delete: terminal só fecha com confirmação, porque o agente em execução se perde. */
+export async function removeNodeByKey(id: string) {
+  const { ws, ui } = getState();
+  const node = ws?.nodes.find((n) => n.id === id);
+  if (!node || ui.prompt) return;
+  if (node.kind === "terminal" && !(await askConfirm(t("node.deleteTerminal", { name: node.title })))) return;
+  removeNode(id);
 }
 
 export function bringToFront(id: string) {

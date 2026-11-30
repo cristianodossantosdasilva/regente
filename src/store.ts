@@ -27,7 +27,8 @@ export interface Ui {
   routines: boolean;
   templates: boolean;
   tab: "agents" | "activity" | "workspaces";
-  prompt: { title: string; initial: string; resolve: (v: string | null) => void } | null;
+  /** `confirm`: sem campo de texto; só confirma ou cancela. */
+  prompt: { title: string; initial: string; confirm?: boolean; resolve: (v: string | null) => void } | null;
   toast: string | null;
 }
 
@@ -106,6 +107,23 @@ export function toast(msg: string) {
   setUi({ toast: msg });
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => setUi({ toast: null }), 4500);
+}
+
+/** Pergunta sim/não (substitui window.confirm). */
+export function askConfirm(title: string): Promise<boolean> {
+  return new Promise((resolve) => {
+    setUi({
+      prompt: {
+        title,
+        initial: "",
+        confirm: true,
+        resolve: (v) => {
+          setUi({ prompt: null });
+          resolve(v !== null);
+        },
+      },
+    });
+  });
 }
 
 /** Pede um texto ao usuário (substitui window.prompt, que não é confiável no WebView). */

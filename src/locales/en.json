@@ -41,6 +41,7 @@
   "node.browser": "Browser",
   "node.zone": "Zone",
   "node.close": "Close",
+  "node.deleteTerminal": "Close terminal \"{name}\"? Anything running in it will be terminated.",
   "node.restart": "Restart",
   "node.worktree": "Create git worktree",
   "node.resume": "Resume session on reopen",

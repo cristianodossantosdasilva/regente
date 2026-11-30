@@ -166,7 +166,7 @@ No cabeçalho de um terminal, o botão **Criar git worktree** (ou a paleta) perg
 | `Ctrl+C` / `Ctrl+V` / botão direito (no terminal) | Copia a seleção (`Ctrl+C` com texto selecionado) ou cola (`Ctrl+V`); botão direito copia se houver seleção ou cola caso contrário |
 | `Ctrl` + roda / `Ctrl +` / `Ctrl −` | Zoom |
 | `Ctrl+0` / `Ctrl+1` | Zoom 100 % / ajustar tudo |
-| `Delete` | Excluir o nó ou a conexão selecionados |
+| `Delete` | Excluir o nó ou a conexão selecionados (terminal pede confirmação) |
 | Clique duplo no cabeçalho | Renomear |
 
 No macOS/Linux (quando suportados), `Ctrl` vira `⌘` onde aplicável.

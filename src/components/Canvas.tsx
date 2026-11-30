@@ -1,6 +1,6 @@
 import { PATHS } from "./Icon";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { addEdge, fitAll, mutateWs, removeEdge, removeNode, setViewport, updateEdge } from "../actions";
+import { addEdge, fitAll, mutateWs, removeEdge, removeNodeByKey, setViewport, updateEdge } from "../actions";
 import { borderPoint, center, contains, zoomAt } from "../lib/geometry";
 import { isVisible, snap } from "../lib/geometry";
 import { t } from "../lib/i18n";
@@ -123,7 +123,7 @@ export function Canvas() {
       else if (mod && e.key === "1") fitAll();
       else if (e.key === "Delete") {
         const s = ws.nodes.find((n) => n.id === selection);
-        if (s) removeNode(s.id);
+        if (s) void removeNodeByKey(s.id);
         else if (selEdge) removeEdge(selEdge);
       }
     };

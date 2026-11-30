@@ -1,15 +1,23 @@
 # Regente
 
+**The canvas where your coding agents talk to each other.**
+
 An infinite canvas to orchestrate **coding agents** (Claude Code, Kiro, Antigravity, Codex, Gemini CLI, Copilot CLI, OpenCode…) running in real terminals, with notes, sketches, diagrams, file previews and a local browser, all in a persistent workspace. Agents connected by a line can message each other (`regente ask`) even when they are different tools. 100% local, no telemetry, free and open source (MIT).
 
 > Most of the documentation is currently in **Brazilian Portuguese** (see [README.md](README.md)). Translations are very welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). The UI itself supports English (Settings → Language).
+
+## Before you start
+- **Not a sandbox:** agents run with your user permissions. The global pause and per-connection human confirmation give you more control, not isolation.
+- **No auto-update:** download new versions from the *Releases* page and verify the SHA-256. If you use 0.1.0, please upgrade: it could type and execute in the shell a message addressed to an agent that had already exited.
+- **`Ctrl+K`:** inside a terminal it goes to the agent. To open the palette, click the terminal header first or use the **Ctrl K** button in the top bar.
+- **Single maintainer:** independent project, supported on a best-effort basis.
 
 ## Platform status
 | Platform | Status |
 |---|---|
 | **Windows 10/11 x64** | ✅ Supported and tested |
-| **Linux** | 🧪 **Experimental.** The backend passes its tests on Ubuntu 24.04, a **UI E2E** (36 checks, WebDriver) passes, and **the UI has been tested by the maintainer**. CI builds `deb` and `AppImage` packages as artifacts (not yet installed/tested and unsigned; no new release). Or build from source ([docs/INSTALL.md](docs/INSTALL.md), Portuguese) |
-| **macOS** | 🧪 **Experimental.** GitHub CI (real macOS) builds the app, passes the backend tests, and builds a `dmg` artifact (not yet installed/tested and unsigned; no new release). **UI not yet validated** |
+| **Linux** | 🧪 **Experimental.** The backend passes its tests on Ubuntu 24.04, a **UI E2E** (36 checks, WebDriver) passes, and **the UI has been tested by the maintainer**. CI builds `deb` and `AppImage` packages as artifacts (not yet installed/tested and unsigned; not part of the release). Or build from source ([docs/INSTALL.md](docs/INSTALL.md), Portuguese) |
+| **macOS** | 🧪 **Experimental.** GitHub CI (real macOS) builds the app, passes the backend tests, and builds a `dmg` artifact (not yet installed/tested and unsigned; not part of the release). **UI not yet validated** |
 
 ## Install (Windows)
 Download `Regente_<version>_x64-setup.exe` from the Releases page, verify the published SHA-256, run it (per-user install, no admin needed). Releases are not signed by a certificate authority, so SmartScreen may warn you. Details, portable install and building from source: [docs/INSTALL.md](docs/INSTALL.md) (Portuguese).
