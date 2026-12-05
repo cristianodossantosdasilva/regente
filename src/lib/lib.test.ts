@@ -90,7 +90,17 @@ describe("spawn", () => {
   it("grade do terminal", () => {
     const g = gridFor(600, 400, 13);
     expect(g.cols).toBeGreaterThan(60);
-    expect(g.rows).toBeGreaterThan(20);
+    expect(g.rows).toBeGreaterThan(15);
+  });
+  it("grade do terminal não promete mais linhas do que cabem com a altura real do glifo", () => {
+    for (const fs of [10, 12, 13, 14, 16, 18]) {
+      for (const h of [200, 400, 777]) {
+        const g = gridFor(600, h, fs);
+        // o xterm mede o glifo (~1,17–1,2 × fonte) e aplica lineHeight 1,2 por cima
+        const real = Math.floor(Math.ceil(fs * 1.17) * 1.2);
+        expect(g.rows * real).toBeLessThanOrEqual(h - 8);
+      }
+    }
   });
 });
 

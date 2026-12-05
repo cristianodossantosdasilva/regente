@@ -23,8 +23,10 @@ const THEMES = {
 };
 
 /** Cria o PTY quando o nó nasce e o encerra quando o nó é removido. Independe de o xterm estar montado. */
-function useTerminalProcess(node: TNode, profile: AgentProfile) {
+function useTerminalProcess(node: TNode, profile: AgentProfile, live: boolean) {
   const tick = useStore((s) => s.restartTick[node.id] ?? 0);
+  const liveRef = useRef(live);
+  liveRef.current = live;
   const settings = useStore((s) => s.settings);
   const latest = useRef({ node, profile, settings });
   latest.current = { node, profile, settings };
@@ -59,8 +61,10 @@ function useTerminalProcess(node: TNode, profile: AgentProfile) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [node.id, tick]);
 
-  // Redimensiona o PTY conforme a geometria do nó (independe do zoom).
+  // Terminal dormente: redimensiona o PTY pela estimativa da geometria do nó.
+  // Com o xterm montado quem manda é a medição real (XtermBody), para a última linha não ficar cortada.
   useEffect(() => {
+    if (liveRef.current) return;
     const g = gridFor(node.w, node.h - HDR, settings.fontSize);
     const h = setTimeout(() => api.resize(node.id, g.cols, g.rows).catch(() => {}), 150);
     return () => clearTimeout(h);
@@ -71,6 +75,34 @@ function XtermBody({ node, zoom, live }: { node: TNode; zoom: number; live: bool
   const host = useRef<HTMLDivElement>(null);
   const termRef = useRef<Terminal | null>(null);
   const settings = useStore((s) => s.settings);
+  const fitRef = useRef<FitAddon | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>();
+  const latest = useRef({ zoom, settings });
+  latest.current = { zoom, settings };
+
+  /** Aplica fonte/tema do zoom atual e ajusta a grade ao espaço que realmente existe (xterm e PTY). */
+  const refit = () => {
+    const term = termRef.current;
+    const fit = fitRef.current;
+    if (!term || !fit) return;
+    const { zoom: z, settings: st } = latest.current;
+    term.options.fontSize = Math.max(4, st.fontSize * z);
+    term.options.fontFamily = st.fontFamily;
+    term.options.theme = THEMES[st.theme];
+    const d = fit.proposeDimensions();
+    if (!d || !Number.isFinite(d.cols) || !Number.isFinite(d.rows)) return;
+    const cols = Math.max(10, d.cols);
+    const rows = Math.max(2, d.rows);
+    if (term.cols !== cols || term.rows !== rows) {
+      term.resize(cols, rows);
+      api.resize(node.id, cols, rows).catch(() => {});
+      term.scrollToBottom();
+    }
+  };
+  const scheduleRefit = () => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(refit, 120); // reconfigurar o renderer é caro
+  };
 
   useEffect(() => {
     if (!live || !host.current) return;
@@ -87,11 +119,18 @@ function XtermBody({ node, zoom, live }: { node: TNode; zoom: number; live: bool
       allowProposedApi: false,
     });
     termRef.current = term;
-    term.loadAddon(new FitAddon()); // reservado: o tamanho é calculado pela grade do mundo
+    const fit = new FitAddon();
+    fitRef.current = fit;
+    term.loadAddon(fit);
     term.loadAddon(new WebLinksAddon((_e, uri) => void openUrl(uri).catch(() => {})));
     term.open(host.current);
     const g = gridFor(node.w, node.h - HDR, st.fontSize);
     term.resize(g.cols, g.rows);
+    // Medição real: tamanho do nó, zoom e carregamento tardio da fonte mudam a área útil.
+    const ro = new ResizeObserver(scheduleRefit);
+    ro.observe(host.current);
+    void document.fonts?.ready.then(() => !cancelled && scheduleRefit());
+    scheduleRefit();
 
     // Como nos terminais atuais: botão direito copia a seleção ou, sem seleção, cola.
     // Ctrl+C / Ctrl+Shift+C copiam quando há seleção; Ctrl+V / Ctrl+Shift+V colam (bracketed paste via term.paste).
@@ -161,6 +200,9 @@ function XtermBody({ node, zoom, live }: { node: TNode; zoom: number; live: bool
 
     return () => {
       cancelled = true;
+      clearTimeout(timer.current);
+      ro.disconnect();
+      fitRef.current = null;
       el.removeEventListener("contextmenu", onContextMenu, true);
       off();
       dataSub.dispose();
@@ -173,16 +215,8 @@ function XtermBody({ node, zoom, live }: { node: TNode; zoom: number; live: bool
 
   // Fonte acompanha o zoom (com debounce, pois reconfigurar o renderer é caro).
   useEffect(() => {
-    const term = termRef.current;
-    if (!term) return;
-    const h = setTimeout(() => {
-      term.options.fontSize = Math.max(4, settings.fontSize * zoom);
-      term.options.fontFamily = settings.fontFamily;
-      term.options.theme = THEMES[settings.theme];
-      const g = gridFor(node.w, node.h - HDR, settings.fontSize);
-      if (term.cols !== g.cols || term.rows !== g.rows) term.resize(g.cols, g.rows);
-    }, 120);
-    return () => clearTimeout(h);
+    scheduleRefit();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [zoom, settings.fontSize, settings.fontFamily, settings.theme, node.w, node.h, live]);
 
   return <div className="xterm-host" ref={host} onPointerDown={() => termRef.current?.focus()} />;
@@ -209,12 +243,12 @@ function TerminalViewInner({
   grid: number;
   onConnectStart: (id: string, e: React.PointerEvent) => void;
 }) {
-  useTerminalProcess(node, profile);
+  const live = visible && zoom >= LOD_ZOOM;
+  useTerminalProcess(node, profile, live);
   const stat = useStore((s) => s.stats[node.id]);
   const alert = useStore((s) => s.memAlerts[node.id]);
   const work = useStore((s) => s.work[node.id]);
   const git = useStore((s) => s.git[node.cwd || s.ws?.root || ""]);
-  const live = visible && zoom >= LOD_ZOOM;
   const st = state ?? "idle";
   const mb = stat ? Math.round(stat.rssBytes / 1048576) : 0;
 

@@ -33,8 +33,17 @@ export function buildSpawnPlan(profile: AgentProfile, shell: string, resume: boo
 }
 
 /** Quantas colunas/linhas cabem em (w x h) pixels de mundo, dado o tamanho da fonte base. */
+/** Altura da caixa de um caractere em relação ao tamanho da fonte (fontes mono comuns ficam entre 1,15 e 1,2). */
+export const GLYPH_H = 1.2;
+
+/**
+ * Estimativa da grade usada antes de o xterm medir a fonte (spawn e terminais dormentes).
+ * O xterm aplica o lineHeight sobre a altura real do glifo (não sobre o tamanho da fonte); por isso
+ * a célula é ceil(fonte × GLYPH_H) × lineHeight. Subestimar a célula cria linhas que não cabem
+ * e cortam a parte de baixo do terminal (onde fica o campo de digitação dos agentes).
+ */
 export function gridFor(w: number, h: number, fontSize: number, lineHeight = 1.2) {
   const cellW = fontSize * 0.6;
-  const cellH = Math.ceil(fontSize * lineHeight);
+  const cellH = Math.ceil(Math.ceil(fontSize * GLYPH_H) * lineHeight);
   return { cols: Math.max(10, Math.floor((w - 12) / cellW)), rows: Math.max(2, Math.floor((h - 8) / cellH)), cellW, cellH };
 }
