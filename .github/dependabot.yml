@@ -1,4 +1,4 @@
-﻿version: 2
+version: 2
 updates:
   - package-ecosystem: "npm"
     directory: "/"
@@ -21,7 +21,7 @@ updates:
       interval: "weekly"
       day: "monday"
     open-pull-requests-limit: 3
-    labels: ["dependencies", "e2e"]
+    labels: ["dependencies"]
 
   - package-ecosystem: "cargo"
     directory: "/"
@@ -32,7 +32,7 @@ updates:
     groups:
       tauri:
         patterns: ["tauri", "tauri-*"]
-    labels: ["dependencies", "rust"]
+    labels: ["dependencies"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
@@ -40,4 +40,4 @@ updates:
       interval: "weekly"
       day: "monday"
     open-pull-requests-limit: 3
-    labels: ["dependencies", "ci"]
+    labels: ["dependencies"]
