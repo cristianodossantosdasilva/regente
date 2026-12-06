@@ -32,11 +32,11 @@ export function buildSpawnPlan(profile: AgentProfile, shell: string, resume: boo
   return { program: shell, args: ["-l", "-i", "-c", `${parts.map(shQuote).join(" ")}; exec ${next} -i`] };
 }
 
-/** Quantas colunas/linhas cabem em (w x h) pixels de mundo, dado o tamanho da fonte base. */
 /** Altura da caixa de um caractere em relação ao tamanho da fonte (fontes mono comuns ficam entre 1,15 e 1,2). */
 export const GLYPH_H = 1.2;
 
 /**
+ * Quantas colunas/linhas cabem em (w x h) pixels de mundo, dado o tamanho da fonte base.
  * Estimativa da grade usada antes de o xterm medir a fonte (spawn e terminais dormentes).
  * O xterm aplica o lineHeight sobre a altura real do glifo (não sobre o tamanho da fonte); por isso
  * a célula é ceil(fonte × GLYPH_H) × lineHeight. Subestimar a célula cria linhas que não cabem
